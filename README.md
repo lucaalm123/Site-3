@@ -99,6 +99,6 @@ A extração determinística lê campos rotulados com dois-pontos (por exemplo, 
 
 ## Identidade oficial atual
 
-A landing usa a apresentação completa do pacote `Vertice_AWS_Design_System.zip` fornecido por Luck como base, incluindo tipografia, capítulos, pesquisa, controles e mascote. Os quadros oficiais ficam em `public/assets/gato/`; o design system está em `/design-system/index.html`. Entrada e workspace estendem a mesma paleta creme, rosa, vermelho, azul e marrom, sem o tema verde ou o mascote anterior. Os botões Entrar levam ao workspace funcional; a infraestrutura AWS existente foi preservada.
+A landing é um site contínuo de produto: o pacote `Vertice_AWS_Design_System.zip` fornecido por Luck é apenas a referência visual de cores, tipografia e mascote. Não há slides, contagem, anterior/próximo ou modo Apresentar; o pitch BLIS permanece separado em `/pitch`. Os quadros oficiais ficam em `public/assets/gato/`; o design system está em `/design-system/index.html`. Entrada e workspace estendem a mesma paleta creme, rosa, vermelho, azul e marrom, sem o tema verde ou o mascote anterior. Os botões Entrar levam ao workspace funcional; a infraestrutura AWS existente foi preservada.
 
 O seletor de arquivos informa cancelamento, rejeição/erro e salvamento confirmado em região acessível. A seleção por termos informa separadamente modelo não provisionado, biblioteca ausente, falha ao carregar/executar, resposta inválida ou citações não literais. Nenhum desses estados altera contratos ou significa ausência de decisão judicial.
