@@ -151,7 +151,7 @@ def text_field_value(text,field_key,document_version=None):
     metadata_labels=r'representantes?|signat[aá]rios?|testemunhas?|respons[aá]ve(?:l|is)|cargos?|endere[cç]os?|telefones?|e-?mails?|contatos?|ceps?'
     # Match a qualified metadata caption before any name alias inside it.
     # Do not consume a following CNPJ/CPF caption as part of a company name.
-    metadata_owner=rf'\s+(?:(?:(?!\b(?:nome|raz[aã]o|denomina[cç][aã]o)\b)[^:;]){{1,60}}\s+)?(?:d[ao]s?|pel[ao]s?)\s+(?:{name_labels})'
+    metadata_owner=rf'\s+(?:(?:(?![-–—/]\s*(?:{name_labels})\s*:)[^:;]){{1,60}}\s+)?(?:d[ao]s?|pel[ao]s?)\s+(?:{name_labels})'
     metadata_tail=rf'(?:(?!\b(?:{name_labels}|CNPJ|CPF)\s*:)[^:;]){{0,80}}'
     personal_labels=r'representantes?|signat[aá]rios?|testemunhas?|respons[aá]ve(?:l|is)'
     # An explicit party owner resets scope; generic personal attributes do not.

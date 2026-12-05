@@ -214,7 +214,7 @@ class BatchTests(unittest.TestCase):
     def test_qualified_metadata_does_not_supply_a_party_name(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
-        for label in ['Representante da Contratada','Nome do representante da Contratada','Responsáveis pela Contratada','Endereço da Contratada','Contato da Contratante','Signatários da Contraparte']:
+        for label in ['Representante da Contratada','Representante em nome da Contratada','Nome do representante da Contratada','Responsáveis pela Contratada','Endereço da Contratada','Contato da Contratante','Signatários da Contraparte']:
             with self.subTest(label=label):
                 segment['text']='Cláusula 1 - Contraparte: CNPJ: ____ '+label+': Ana Silva'
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
