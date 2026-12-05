@@ -220,6 +220,15 @@ class BatchTests(unittest.TestCase):
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
         self.assertEqual(batch.text_field_value('Razão social: Representante Comercial Ltda CNPJ: ____','counterparty'),'Representante Comercial Ltda')
 
+    def test_personal_child_caption_is_not_a_new_party_field(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
+        for prefix in ['','CNPJ: ____ ','CNPJ: ____; ']:
+            for separator in [' - ',' – ',' — ',': ',' / ']:
+                with self.subTest(prefix=prefix,separator=separator):
+                    segment['text']='Cláusula 1 - Contraparte: '+prefix+'Representante legal'+separator+'Nome: Ana Silva'
+                    a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
+
     def test_qualified_identifier_is_not_a_party_name(self):
         for value in ['CNPJ: ____ CNPJ da Contratada: 123','CNPJ da Contratada: A definir','CNPJ da primeira Contratada: 123','CNPJ do representante da Contratada: 12.345.678/0001-90']:
             with self.subTest(value=value):self.assertIsNone(batch.text_field_value(value,'counterparty'))
