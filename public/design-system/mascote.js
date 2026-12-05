@@ -1,0 +1,55 @@
+(() => {
+const assetRoot = new URL('../assets/gato/', document.currentScript.src);
+const poses = {
+  andar: { frames: ['andar-01','andar-02','andar-03','andar-02'], durations: [130,115,130,115] },
+  dormir: { frames: ['dormir-01','dormir-02','dormir-03','dormir-02'], durations: [550,380,550,380] },
+  ler: { frames: ['ler-01','ler-02','ler-03','ler-02'], durations: [750,190,400,190] }
+};
+const frameURL = name => new URL(name + '.png', assetRoot).href;
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+
+class VerticeGato extends HTMLElement {
+  static observedAttributes = ['pose','data-loop','data-playing'];
+  connectedCallback() {
+    if (!this.image) {
+      this.image = document.createElement('img');
+      this.image.alt = '';
+      this.append(this.image);
+    }
+    preference.addEventListener('change',this.update);
+    this.update();
+  }
+  disconnectedCallback() {
+    preference.removeEventListener('change',this.update);
+    clearTimeout(this.timer);
+  }
+  attributeChangedCallback() {
+    if (this.isConnected && this.image) this.update();
+  }
+  play() { this.setAttribute('data-playing','on'); }
+  pause() { this.setAttribute('data-playing','off'); }
+  update = () => {
+    clearTimeout(this.timer);
+    const pose = poses[this.getAttribute('pose')] || poses.andar;
+    let frameIndex = 0;
+    const advance = () => {
+      this.image.src = frameURL(pose.frames[frameIndex]);
+      if (preference.matches || this.dataset.playing === 'off') return;
+      const delay = pose.durations[frameIndex];
+      frameIndex++;
+      if (frameIndex === pose.frames.length) {
+        if (!this.hasAttribute('data-loop')) {
+          this.timer = setTimeout(() => { this.image.src = frameURL(pose.frames[0]); },delay);
+          return;
+        }
+        frameIndex = 0;
+      }
+      this.timer = setTimeout(advance,delay);
+    };
+    advance();
+  };
+}
+if (!customElements.get('vertice-gato')) customElements.define('vertice-gato',VerticeGato);
+
+window.VerticeMascote = { poses, frameURL };
+})();
