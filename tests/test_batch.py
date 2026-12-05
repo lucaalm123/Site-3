@@ -100,6 +100,13 @@ class BatchTests(unittest.TestCase):
         for i in range(5):batch.get_state(f'{i:032x}')
         with sqlite3.connect(batch.DB) as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM batches').fetchone()[0],0)
 
+    def test_contract_amount_is_not_collateral_amount(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        d['segments'].insert(0,{'text':'Cláusula 0 - Valor da garantia: R$ 1.000,00.','locator':'Página 1','page':1})
+        next(x for x in d['segments'] if 'Valor:' in x['text'])['text']='Cláusula 2 - Valor: R$ 200.000,00.'
+        a=batch.analyse_cell(s,d,batch.QUESTIONS[1])
+        self.assertEqual(a['value'],200000);self.assertEqual(a['status'],'Divergência')
+
     def test_export_is_traceable_and_formula_safe(self):
         d=self.nimbo();s=batch.get_state(self.sid);s['documents'][0]['name']='=HYPERLINK("bad")'
         csv=batch.export_csv(s).decode();self.assertIn("'=HYPERLINK",csv);self.assertIn('ATOM-RETENTION v1',csv);self.assertIn('60 dias',csv);self.assertIn('Pendente',csv)

@@ -194,12 +194,17 @@ def analyse_cell(state,document,question):
     if not document['segments']:
         analysis['status']='Documento ilegível'
         return analysis
-    segments=[s for s in document['segments'] if norm(question.get('anchor',question['label'])) in norm(s['text'])]
+    anchor=norm(question.get('anchor',question['label']))
+    matches=[]
+    for segment in document['segments']:
+        for colon in re.finditer(':',segment['text']):
+            if re.search(r'(?<!\w)'+re.escape(anchor)+r'$',norm(segment['text'][:colon.start()])):
+                matches.append((segment,segment['text'][colon.end():]));break
     # Unrestricted semantic extraction is intentionally not claimed by this MVP.
-    if not segments:
+    if not matches:
         return analysis
-    segment=segments[0]
-    value=parse_value(segment['text'],question['type'])
+    segment,field_value=matches[0]
+    value=parse_value(field_value,question['type'])
     if value is None:
         return analysis
     analysis['minuta']={**segment,'value':value,'normalized':display(value,question['type']),'source_id':document['id'],'version':document['version'],'sha256':document['sha256']}
