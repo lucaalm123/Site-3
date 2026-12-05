@@ -74,3 +74,9 @@ Libre Caslon Display + DM Sans locais sob licenças OFL em `public/fonts`. Token
 ### Explicação segura da IA
 
 No caso Nimbo, o modelo real extrai ID, versão vigente, decisões formais e razão estruturada a partir do contexto recuperado. Esses fatos e as citações são conferidos contra as fontes e o motor. A redação final é determinística a partir dos fatos validados, sem prosa livre não verificada que possa inverter versões. `model_audit.model_output` mostra a resposta efetivamente produzida pelo modelo. Se a extração falha, o modo é `deterministic_fallback`, não IA.
+
+### Lotes e extração literal
+
+O seletor permite criar lotes isolados e reabrir os anteriores sem excluir seus documentos ou decisões. Cada lote tem contexto, modelos e Decision Memory próprios nesta demo; não há sincronização institucional entre lotes ou recuperação por conta de usuário. As credenciais ficam no navegador e são enviadas em header, nunca na URL; perder os dados do navegador perde esse acesso.
+
+A extração determinística lê campos rotulados com dois-pontos (por exemplo, `Valor: R$ 95.000,00`); não confunde `Valor da garantia` com `Valor`. Não prometemos interpretação semântica de prosa jurídica arbitrária ou reconstrução visual de PDF/DOCX.
