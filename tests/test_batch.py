@@ -231,10 +231,12 @@ class BatchTests(unittest.TestCase):
                 self.assertEqual(batch.text_field_value('Razão social: '+company+' Nome fantasia: Contato Digital','counterparty'),company)
 
     def test_establishment_annotation_does_not_erase_valid_identifier(self):
-        for label in ['CNPJ da Contratada (matriz)','CNPJ da Contratada (filial)','CNPJ da Contratada [matriz]','CNPJ (matriz) da Contratada']:
+        for label in ['CNPJ da Contratada (matriz)','CNPJ da Contratada (filial)','CNPJ da Contratada [matriz]','CNPJ (matriz) da Contratada','CNPJ(matriz)']:
             with self.subTest(label=label):
                 self.assertEqual(batch.text_field_value(label+': 12.345.678/0001-90','counterparty'),'CNPJ: 12.345.678/0001-90')
                 self.assertIsNone(batch.text_field_value(label+': 123','counterparty'))
+                self.assertIsNone(batch.text_field_value(label+': 12345678900','counterparty'))
+        self.assertEqual(batch.text_field_value('CPF(matriz): 123.456.789-00','counterparty'),'CPF: 123.456.789-00')
 
     def test_approval_history_does_not_replace_current_requirement(self):
         d=self.nimbo();s=batch.get_state(self.sid)

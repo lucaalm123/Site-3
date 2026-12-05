@@ -168,7 +168,7 @@ def text_field_value(text,field_key):
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
         key=norm(label)
         identifier_label=re.sub(r'\(\s*(?:matriz|filial)\s*\)|\[\s*(?:matriz|filial)\s*\]','',label,flags=re.I).strip()
-        if re.fullmatch(identifier_labels,identifier_label,re.I):identifiers.append((label.split()[0].upper(),content))
+        if re.fullmatch(identifier_labels,identifier_label,re.I):identifiers.append((identifier_label.split()[0].upper(),content))
         elif re.match(r'^(?:cnpj|cpf)\b',key):continue
         elif re.match(r'^(?:enderecos?|telefones?|e-?mails?|contatos?|ceps?)\b',key):continue
         elif field_key=='counterparty':
