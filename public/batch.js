@@ -1,7 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s), E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let sid=localStorage.getItem('vertice-batch-session');
-if(!/^[a-f0-9]{32}$/.test(sid||'')){sid=crypto.randomUUID().replaceAll('-','');localStorage.setItem('vertice-batch-session',sid);}
+let sid=BatchSpaces.active();
 let state, selected=null, busy=false, returnFocus=null, view='review', previewCandidate=false;
 const progress=new Map();
 const message=(s,error=false)=>{$('#message').textContent=s;$('#message').classList.toggle('error-message',error);};
