@@ -7,6 +7,8 @@ import sqlite3
 import threading
 import socket
 import uuid
+import time
+from collections import deque
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,6 +21,20 @@ STATE_DIR = Path(os.environ.get('VERTICE_STATE_DIR', str(Path.home() / '.local/s
 STATE_DIR.mkdir(parents=True, exist_ok=True)
 DB = STATE_DIR / 'history.sqlite3'
 LOCK = threading.RLock()
+EXECUTION_SLOTS = threading.BoundedSemaphore(2)
+RATE_LOCK = threading.Lock()
+ACTION_TIMES = deque()
+
+
+def admit_action():
+    with RATE_LOCK:
+        now = time.monotonic()
+        while ACTION_TIMES and ACTION_TIMES[0] < now - 60:
+            ACTION_TIMES.popleft()
+        if len(ACTION_TIMES) >= 40:
+            return False
+        ACTION_TIMES.append(now)
+        return True
 
 
 def connection():
@@ -117,6 +133,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
+            if not admit_action():
+                return self.send(429,{'error':'Limite temporário de demonstração. Aguarde um minuto.'})
             raw_length = self.headers.get('Content-Length','0')
             if not raw_length.isdecimal() or self.headers.get('Transfer-Encoding'):
                 return self.send(400,{'error':'Comprimento de corpo inválido'})
@@ -131,7 +149,12 @@ class Handler(BaseHTTPRequestHandler):
                 sid = data.get('session_id','')
                 if not isinstance(sid,str) or not re_session(sid):
                     raise ValueError('Sessão inválida; reinicie a demo')
-                return self.send(200,execute(sid,data.get('scenario','A'),bool(data.get('replay',False))))
+                if not EXECUTION_SLOTS.acquire(blocking=False):
+                    return self.send(429,{'error':'Modelo ocupado. Tente novamente após a rodada atual.'})
+                try:
+                    return self.send(200,execute(sid,data.get('scenario','A'),bool(data.get('replay',False))))
+                finally:
+                    EXECUTION_SLOTS.release()
             self.send(404,{'error':'Rota não encontrada'})
         except (ValueError,KeyError,TypeError) as exc:
             self.send(400,{'error':str(exc)})
