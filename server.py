@@ -94,6 +94,10 @@ def execute(session_id, scenario='A', replay=False):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def log_request(self, code='-', size='-'):
+        # Legacy case URLs may have query parameters; never record them.
+        self.log_message('"%s %s" %s %s',self.command,urlparse(self.path).path,str(code),str(size))
+
     def setup(self):
         super().setup()
         self.connection.settimeout(15)
@@ -116,11 +120,11 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == '/api/health':
                 return self.send(200,{'ok':True, 'synthetic':True})
             if url.path == '/api/batch/state':
-                return self.send(200,batch.get_state(query.get('session_id','')))
+                return self.send(200,batch.get_state(self.headers.get('X-Batch-Session','')))
             if url.path == '/api/batch/citation':
-                return self.send(200,batch.citation(query.get('session_id',''),query.get('document_id'),query.get('key'),query.get('source_id'),query.get('run_id')))
+                return self.send(200,batch.citation(self.headers.get('X-Batch-Session',''),query.get('document_id'),query.get('key'),query.get('source_id'),query.get('run_id')))
             if url.path == '/api/batch/export':
-                return self.send(200,batch.export_csv(batch.get_state(query.get('session_id',''))),'text/csv; charset=utf-8')
+                return self.send(200,batch.export_csv(batch.get_state(self.headers.get('X-Batch-Session',''))),'text/csv; charset=utf-8')
             if url.path == '/api/history':
                 return self.send(200,history(query.get('session_id','')))
             if url.path in ('/api/context','/api/source'):

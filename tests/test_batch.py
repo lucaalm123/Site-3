@@ -5,6 +5,8 @@ import sqlite3
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from unittest.mock import Mock
+from types import SimpleNamespace
 import batch
 
 FIXTURES=Path(__file__).resolve().parents[1]/'public/demo-files'
@@ -113,6 +115,15 @@ class BatchTests(unittest.TestCase):
         batch.mutate(self.sid,'source',{'action':'revoke'})
         with self.assertRaisesRegex(ValueError,'Reprocesse'):self.review(d,accept_candidate=True)
         s=batch.get_state(self.sid);self.assertEqual(len(s['decisions']),1)
+
+    def test_batch_read_credential_is_header_only_and_http_log_redacts_queries(self):
+        import server
+        handler=SimpleNamespace(path='/api/batch/state?session_id=not-the-credential',headers={'X-Batch-Session':self.sid},send=Mock())
+        with patch.object(batch,'get_state',return_value={}) as read:
+            server.Handler.do_GET(handler);read.assert_called_once_with(self.sid)
+        handler.command='GET';handler.log_message=Mock()
+        server.Handler.log_request(handler,200)
+        self.assertNotIn('not-the-credential',str(handler.log_message.call_args))
 
     def test_export_is_traceable_and_formula_safe(self):
         d=self.nimbo();s=batch.get_state(self.sid);s['documents'][0]['name']='=HYPERLINK("bad")'
