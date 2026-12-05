@@ -16,7 +16,7 @@ function render(){
  $('#template').innerHTML=state.templates.map(t=>`<option value="${E(t.id)}@${t.version}" ${t.id===state.active_template&&t.version===(state.active_template_version||1)?'selected':''}>${E(t.name)} · v${t.version}</option>`).join('');
  $('#export').href='/api/batch/export?session_id='+sid;
  renderProgress();renderTable();renderContext();renderMemory();
- const complete=state.documents.length>0&&state.documents.every(d=>Object.keys(d.cells).length>=template().questions.length);
+ const complete=state.documents.length>0&&state.documents.every(d=>template().questions.every(q=>d.cells[q.key]));
  $('#batch-lexi').hidden=!complete;
  if(complete)$('#lexi-copy').textContent=state.documents.some(d=>Object.values(d.cells).some(c=>c.context_updated))?'Uma fonte mudou. As células sinalizadas precisam de nova conferência.':'O lote terminou. Vamos conferir a primeira divergência?';
 }

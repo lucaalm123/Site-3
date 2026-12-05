@@ -2,9 +2,9 @@
   "synthetic": true,
   "runs": [
     {
-      "run_id": "RUN-B8461F769E",
+      "run_id": "RUN-E747F259C4",
       "scenario": "A",
-      "executed_at": "2026-12-05T16:01:41.788641+00:00",
+      "executed_at": "2026-12-05T16:20:01.902486+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "aplicável",
@@ -16,7 +16,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-B8461F769E",
+        "snapshot_id": "RUN-E747F259C4",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -112,7 +112,7 @@
         "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
       },
       "recommendation": "Pode seguir para conferência final",
-      "explanation": "O contrato NIM-047 está vigente e a versão v3 está confirmada. Não há conflito ou ausência de aprovação formal. A diretora jurídica aprovou o contrato e encaminhou para a conferência final.",
+      "explanation": "SYS-047 indica v3; EML-071 aprova v3. Mesmo contrato e versão, com papel autorizado; falta conferência humana final.",
       "evidence_ids": [
         "SYS-047",
         "EML-071"
@@ -120,15 +120,15 @@
       "execution_mode": "real_model",
       "model_audit": {
         "provider": "llama.cpp local CPU",
-        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "d0f7520ee3b9f2c8839f8573bee5b2e96dfb4a8c96f49490eb6ed727394c28a6",
+        "model": "qwen2.5-3b-instruct-q5_k_m.gguf",
+        "context_sha256": "95161cbe5239c3593fd059daf4c7f03a5e655fbe9efe8f37e349f44b5fdda2ed",
         "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-B8461F769E",
+          "snapshot_id": "RUN-E747F259C4",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -185,21 +185,50 @@
           "next_action": {
             "role": "Diretora jurídica · Marina Costa",
             "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
+          },
+          "resolved_facts": {
+            "system_current_version": "v3",
+            "formal_decisions": [
+              {
+                "evidence_id": "EML-071",
+                "version": "v3",
+                "decision": "approve"
+              }
+            ],
+            "verified_state": "aplicável"
           }
         },
         "usage": {
-          "prompt_tokens": 970,
-          "completion_tokens": 93,
-          "total_tokens": 1063
+          "prompt_tokens": 1033,
+          "completion_tokens": 94,
+          "total_tokens": 1127
         },
-        "validated": true
+        "validated": true,
+        "model_output": {
+          "recommendation": "Pode seguir para conferência final",
+          "contract_id": "NIM-047",
+          "system_version": "v3",
+          "formal_decisions": [
+            {
+              "evidence_id": "EML-071",
+              "version": "v3",
+              "decision": "approve"
+            }
+          ],
+          "reason_code": "same_version",
+          "evidence_ids": [
+            "SYS-047",
+            "EML-071"
+          ]
+        },
+        "explanation_rendering": "deterministic_from_validated_model_facts"
       },
       "ai_error": null
     },
     {
-      "run_id": "RUN-95E0407C2D",
+      "run_id": "RUN-90ABB42C1C",
       "scenario": "B",
-      "executed_at": "2026-12-05T16:02:12.291752+00:00",
+      "executed_at": "2026-12-05T16:21:11.973131+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "divergente",
@@ -211,7 +240,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-95E0407C2D",
+        "snapshot_id": "RUN-90ABB42C1C",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -311,7 +340,7 @@
         "action": "Solicitar aprovação formal da v3 à diretora jurídica."
       },
       "recommendation": "Pedir aprovação da versão atual",
-      "explanation": "A versão v3 do contrato está vigente no sistema, mas não foi aprovada formalmente. O sistema aponta para a versão v2 como a vigente, mas a diretora jurídica aprovou a versão v3. O conflito indica que ambas as versões coexistem, não há aprovação formal.",
+      "explanation": "SYS-047 indica v3; EML-071 aprova v2. A aprovação não abrange a versão atual; pedir aprovação vigente e revisão humana.",
       "evidence_ids": [
         "SYS-047",
         "EML-071"
@@ -319,15 +348,15 @@
       "execution_mode": "real_model",
       "model_audit": {
         "provider": "llama.cpp local CPU",
-        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "81b73eb09aa56bfe1a6727c8a7caf30cbad8b6532b232b659fe3fde5a6a40672",
+        "model": "qwen2.5-3b-instruct-q5_k_m.gguf",
+        "context_sha256": "10b8d08afa4d1c6183563229307e94f1a54d3e0b97b45319ed10aae3c8b443af",
         "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-95E0407C2D",
+          "snapshot_id": "RUN-90ABB42C1C",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -386,21 +415,50 @@
           "next_action": {
             "role": "Diretora jurídica · Marina Costa",
             "action": "Solicitar aprovação formal da v3 à diretora jurídica."
+          },
+          "resolved_facts": {
+            "system_current_version": "v3",
+            "formal_decisions": [
+              {
+                "evidence_id": "EML-071",
+                "version": "v2",
+                "decision": "approve"
+              }
+            ],
+            "verified_state": "divergente"
           }
         },
         "usage": {
-          "prompt_tokens": 995,
-          "completion_tokens": 114,
-          "total_tokens": 1109
+          "prompt_tokens": 1056,
+          "completion_tokens": 97,
+          "total_tokens": 1153
         },
-        "validated": true
+        "validated": true,
+        "model_output": {
+          "recommendation": "Pedir aprovação da versão atual",
+          "contract_id": "NIM-047",
+          "system_version": "v3",
+          "formal_decisions": [
+            {
+              "evidence_id": "EML-071",
+              "version": "v2",
+              "decision": "approve"
+            }
+          ],
+          "reason_code": "version_mismatch",
+          "evidence_ids": [
+            "SYS-047",
+            "EML-071"
+          ]
+        },
+        "explanation_rendering": "deterministic_from_validated_model_facts"
       },
       "ai_error": null
     },
     {
-      "run_id": "RUN-26E4237FD2",
+      "run_id": "RUN-CB5E6BEA59",
       "scenario": "different_id",
-      "executed_at": "2026-12-05T16:02:41.347406+00:00",
+      "executed_at": "2026-12-05T16:22:09.341897+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "evidência insuficiente",
@@ -412,7 +470,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-26E4237FD2",
+        "snapshot_id": "RUN-CB5E6BEA59",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -532,22 +590,22 @@
         "action": "Encaminhar as evidências para revisão humana."
       },
       "recommendation": "Solicitar evidência formal vinculada",
-      "explanation": "O contrato NIM-047 está vigente desde 05/12/2026 às 15h00, mas não há evidências de aprovação formal da versão v3. É necessário solicitar uma evidência formal vinculada ao ID do contrato e à versão vigente para resolver este conflito.",
+      "explanation": "SYS-047 indica v3. Falta aprovação formal vinculada ao contrato e à versão atual; solicitar evidência.",
       "evidence_ids": [
         "SYS-047"
       ],
       "execution_mode": "real_model",
       "model_audit": {
         "provider": "llama.cpp local CPU",
-        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "5ffec64f32aad8cc906d67c0ad32f83aa39b5f0ac99bf1ecd3205373bfd0e2a9",
+        "model": "qwen2.5-3b-instruct-q5_k_m.gguf",
+        "context_sha256": "7a6a4d3ddf8c65468ae5fee6d6d92a476b52b16636ffdd8848e0c05a7b1f7d32",
         "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-26E4237FD2",
+          "snapshot_id": "RUN-CB5E6BEA59",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -593,21 +651,37 @@
           "next_action": {
             "role": "Diretora jurídica · Marina Costa",
             "action": "Encaminhar as evidências para revisão humana."
+          },
+          "resolved_facts": {
+            "system_current_version": "v3",
+            "formal_decisions": [],
+            "verified_state": "evidência insuficiente"
           }
         },
         "usage": {
-          "prompt_tokens": 797,
-          "completion_tokens": 107,
-          "total_tokens": 904
+          "prompt_tokens": 836,
+          "completion_tokens": 62,
+          "total_tokens": 898
         },
-        "validated": true
+        "validated": true,
+        "model_output": {
+          "recommendation": "Solicitar evidência formal vinculada",
+          "contract_id": "NIM-047",
+          "system_version": "v3",
+          "formal_decisions": [],
+          "reason_code": "missing_approval",
+          "evidence_ids": [
+            "SYS-047"
+          ]
+        },
+        "explanation_rendering": "deterministic_from_validated_model_facts"
       },
       "ai_error": null
     },
     {
-      "run_id": "RUN-B971FD3FDE",
+      "run_id": "RUN-942E6676B3",
       "scenario": "message_only",
-      "executed_at": "2026-12-05T16:03:12.349283+00:00",
+      "executed_at": "2026-12-05T16:22:47.320962+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "evidência insuficiente",
@@ -619,7 +693,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-B971FD3FDE",
+        "snapshot_id": "RUN-942E6676B3",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -701,22 +775,22 @@
         "action": "Encaminhar as evidências para revisão humana."
       },
       "recommendation": "Solicitar evidência formal vinculada",
-      "explanation": "Falta aprovação formal autorizada da versão vigente.",
+      "explanation": "SYS-047 indica v3. Falta aprovação formal vinculada ao contrato e à versão atual; solicitar evidência.",
       "evidence_ids": [
         "SYS-047"
       ],
-      "execution_mode": "deterministic_fallback",
+      "execution_mode": "real_model",
       "model_audit": {
         "provider": "llama.cpp local CPU",
-        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "6899dbe3631a2394379a167b325388d0fedbfb87b49a7f1c81f0fadb5cc5dab2",
-        "context_consumed": false,
+        "model": "qwen2.5-3b-instruct-q5_k_m.gguf",
+        "context_sha256": "e38da5ddd9ec304b0c311945d9e3637a7acce5b7ecc5f0d0883ee597356f08d6",
+        "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-B971FD3FDE",
+          "snapshot_id": "RUN-942E6676B3",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -757,21 +831,37 @@
           "next_action": {
             "role": "Diretora jurídica · Marina Costa",
             "action": "Encaminhar as evidências para revisão humana."
+          },
+          "resolved_facts": {
+            "system_current_version": "v3",
+            "formal_decisions": [],
+            "verified_state": "evidência insuficiente"
           }
         },
         "usage": {
-          "prompt_tokens": 725,
-          "completion_tokens": 82,
-          "total_tokens": 807
-        }
+          "prompt_tokens": 768,
+          "completion_tokens": 62,
+          "total_tokens": 830
+        },
+        "validated": true,
+        "model_output": {
+          "recommendation": "Solicitar evidência formal vinculada",
+          "contract_id": "NIM-047",
+          "system_version": "v3",
+          "formal_decisions": [],
+          "reason_code": "missing_approval",
+          "evidence_ids": [
+            "SYS-047"
+          ]
+        },
+        "explanation_rendering": "deterministic_from_validated_model_facts"
       },
-      "ai_error": "Explicação não preserva as versões recuperadas",
-      "ai_state": "IA indisponível"
+      "ai_error": null
     },
     {
-      "run_id": "RUN-6ABB974C2B",
+      "run_id": "RUN-B11D2A6A50",
       "scenario": "conflict",
-      "executed_at": "2026-12-05T16:03:31.649040+00:00",
+      "executed_at": "2026-12-05T16:23:26.538149+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "conflito",
@@ -783,7 +873,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-6ABB974C2B",
+        "snapshot_id": "RUN-B11D2A6A50",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -901,7 +991,7 @@
         "action": "Encaminhar as evidências para revisão humana."
       },
       "recommendation": "Revisão humana necessária",
-      "explanation": "A mensagem EML-072, que suspende o contrato NIM-047, coexiste com a mensagem EML-071, que aprova o contrato NIM-047, em versão v3. Isso indica um conflito de decisão que requer uma revisão humana para determinar a aprovação ou suspensão correta.",
+      "explanation": "SYS-047 indica v3; EML-071 aprova v3; EML-072 suspende v3. Aprovação e suspensão coexistem; ambas exigem revisão humana.",
       "evidence_ids": [
         "SYS-047",
         "EML-071",
@@ -910,15 +1000,15 @@
       "execution_mode": "real_model",
       "model_audit": {
         "provider": "llama.cpp local CPU",
-        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "d7ba74c9491da5ad2121f451279d985826429dd4d54d017d68b415e6aea0dcba",
+        "model": "qwen2.5-3b-instruct-q5_k_m.gguf",
+        "context_sha256": "450170ce8f054420ab6fdcd8df09b14a29538731f7c7a5d8277aa0cd9894cb14",
         "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-6ABB974C2B",
+          "snapshot_id": "RUN-B11D2A6A50",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -995,21 +1085,61 @@
           "next_action": {
             "role": "Diretora jurídica · Marina Costa",
             "action": "Encaminhar as evidências para revisão humana."
+          },
+          "resolved_facts": {
+            "system_current_version": "v3",
+            "formal_decisions": [
+              {
+                "evidence_id": "EML-071",
+                "version": "v3",
+                "decision": "approve"
+              },
+              {
+                "evidence_id": "EML-072",
+                "version": "v3",
+                "decision": "deny"
+              }
+            ],
+            "verified_state": "conflito"
           }
         },
         "usage": {
-          "prompt_tokens": 1224,
-          "completion_tokens": 126,
-          "total_tokens": 1350
+          "prompt_tokens": 1314,
+          "completion_tokens": 129,
+          "total_tokens": 1443
         },
-        "validated": true
+        "validated": true,
+        "model_output": {
+          "recommendation": "Revisão humana necessária",
+          "contract_id": "NIM-047",
+          "system_version": "v3",
+          "formal_decisions": [
+            {
+              "evidence_id": "EML-071",
+              "version": "v3",
+              "decision": "approve"
+            },
+            {
+              "evidence_id": "EML-072",
+              "version": "v3",
+              "decision": "deny"
+            }
+          ],
+          "reason_code": "conflicting_decisions",
+          "evidence_ids": [
+            "SYS-047",
+            "EML-071",
+            "EML-072"
+          ]
+        },
+        "explanation_rendering": "deterministic_from_validated_model_facts"
       },
       "ai_error": null
     },
     {
-      "run_id": "RUN-FC1F055CD9",
+      "run_id": "RUN-B12785FBE3",
       "scenario": "ai_failure",
-      "executed_at": "2026-12-05T16:04:08.636860+00:00",
+      "executed_at": "2026-12-05T16:24:36.992547+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "aplicável",
@@ -1021,7 +1151,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-FC1F055CD9",
+        "snapshot_id": "RUN-B12785FBE3",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -1125,15 +1255,15 @@
       "execution_mode": "deterministic_fallback",
       "model_audit": {
         "provider": "llama.cpp local CPU",
-        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "c5c08d43c8e8be848e10b092f49a4314a193a9423a2e412a90f4924f9f7f6162",
+        "model": "qwen2.5-3b-instruct-q5_k_m.gguf",
+        "context_sha256": "c7e4cd493a19ce5ca9e0ffc1a4be6e6da49f9669b289b5e3e6cc515963ef535f",
         "context_consumed": false,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-FC1F055CD9",
+          "snapshot_id": "RUN-B12785FBE3",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -1190,6 +1320,17 @@
           "next_action": {
             "role": "Diretora jurídica · Marina Costa",
             "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
+          },
+          "resolved_facts": {
+            "system_current_version": "v3",
+            "formal_decisions": [
+              {
+                "evidence_id": "EML-071",
+                "version": "v3",
+                "decision": "approve"
+              }
+            ],
+            "verified_state": "aplicável"
           }
         }
       },

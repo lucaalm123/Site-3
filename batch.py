@@ -252,8 +252,7 @@ def process_document(state,document_id,only_key=None):
         new['template']={k:active_template(state)[k] for k in ('id','name','version')}
         old=document['cells'].get(question['key'])
         if old:
-            old['history'].append(copy.deepcopy(old['analysis']))
-            old['history']=old['history'][-20:]
+            old['history'].append(copy.deepcopy(old.get('candidate') or old['analysis']))
             if old['review']['status']!='Pendente':
                 old['candidate']=new
             else:
@@ -343,7 +342,6 @@ def mutate(session_id,action,data):
             # Reset forks in the browser; this endpoint never destroys prior audit state.
             raise ValueError('Abra um novo lote para preservar a auditoria')
         else: raise ValueError('Ação desconhecida')
-        state['events']=state['events'][-200:]
         return public_state(state)
 
 

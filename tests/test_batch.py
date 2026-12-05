@@ -85,6 +85,16 @@ class BatchTests(unittest.TestCase):
         s=batch.mutate(self.sid,'process',{'document_id':d['id']});q=batch.active_template(s)['questions'][-1];a=s['documents'][0]['cells'][q['key']]['analysis'];self.assertEqual(a['answer'],'');self.assertEqual(a['status'],'Não localizado na minuta')
         s=batch.mutate(self.sid,'select_template',{'template_id':'BASE','version':1});self.assertEqual(len(batch.active_template(s)['questions']),7)
 
+    def test_repeated_reanalysis_keeps_every_candidate_and_old_decision(self):
+        d=self.nimbo();self.review(d);s=batch.get_state(self.sid)
+        seen=set()
+        for _ in range(23):
+            batch.process_document(s,d['id'],'retention')
+            c=s['documents'][0]['cells']['retention'];seen.add(c['candidate']['run_id'])
+        self.assertEqual(c['review']['status'],'Confirmado')
+        self.assertEqual(len(c['history']),23)
+        self.assertTrue(seen <= {h['run_id'] for h in c['history']}|{c['candidate']['run_id']})
+
     def test_export_is_traceable_and_formula_safe(self):
         d=self.nimbo();s=batch.get_state(self.sid);s['documents'][0]['name']='=HYPERLINK("bad")'
         csv=batch.export_csv(s).decode();self.assertIn("'=HYPERLINK",csv);self.assertIn('ATOM-RETENTION v1',csv);self.assertIn('60 dias',csv);self.assertIn('Pendente',csv)
