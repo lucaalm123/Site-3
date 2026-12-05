@@ -1,0 +1,11 @@
+{
+  "as_of": "2026-12-05T16:50:00-03:00",
+  "timezone": "America/Sao_Paulo",
+  "contract": {"id":"NIM-047", "counterparty":"Nimbo Serviços", "current_version":"v3", "versions":[{"version":"v2","valid_from":"2026-12-01T09:00:00-03:00","valid_until":"2026-12-05T15:00:00-03:00"},{"version":"v3","valid_from":"2026-12-05T15:00:00-03:00","valid_until":null}]},
+  "rule": {"id":"POL-ASS-01", "version":"v1", "valid_from":"2026-01-01T00:00:00-03:00", "text":"Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."},
+  "sources": [
+    {"evidence_id":"SYS-047", "origin":"Sistema de contratos simulado", "source_id":"NIM-047", "source_at":"2026-12-05T15:00:00-03:00", "captured_at":"2026-12-05T16:45:00-03:00", "revision":"3", "locator":"Contratos / NIM-047 / histórico / registro 3", "title":"Contrato de prestação de serviços", "text":"NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."},
+    {"evidence_id":"EML-071", "origin":"Export de e-mails simulado", "source_id":"EML-071", "source_at":"2026-12-05T16:32:00-03:00", "captured_at":"2026-12-05T16:45:00-03:00", "revision":"1", "locator":"Caixa sintética / aprovações / EML-071 / corpo §1", "title":"Aprovação formal · NIM-047", "author":"Marina Costa", "role":"Diretora jurídica · aprovadora autorizada", "authorized":true, "formal":true, "contract_id":"NIM-047", "version":"v3", "decision":"approve", "text":"Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v3, para encaminhamento à conferência final. Marina Costa."},
+    {"evidence_id":"MSG-018", "origin":"Export de mensagens simulado", "source_id":"MSG-018", "source_at":"2026-12-05T16:48:00-03:00", "captured_at":"2026-12-05T16:49:00-03:00", "revision":"1", "locator":"Caixa sintética / mensagens / MSG-018 / corpo §1", "title":"Re: Nimbo", "author":"Equipe comercial", "formal":false, "authorized":false, "contract_id":null, "version":null, "text":"aprovado"}
+  ]
+}

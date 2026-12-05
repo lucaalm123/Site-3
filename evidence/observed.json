@@ -1,0 +1,1202 @@
+{
+  "synthetic": true,
+  "runs": [
+    {
+      "run_id": "RUN-F04A354206",
+      "scenario": "A",
+      "executed_at": "2026-12-05T15:48:08.440863+00:00",
+      "contract_id": "NIM-047",
+      "version": "v3",
+      "state": "aplicável",
+      "as_of": "2026-12-05T16:50:00-03:00",
+      "expected": "Pode seguir para conferência final",
+      "observed": "Pode seguir para conferência final",
+      "context": {
+        "contract_id": "NIM-047",
+        "version": "v3",
+        "as_of": "2026-12-05T16:50:00-03:00",
+        "timezone": "America/Sao_Paulo",
+        "snapshot_id": "RUN-F04A354206",
+        "rule": {
+          "id": "POL-ASS-01",
+          "version": "v1",
+          "valid_from": "2026-01-01T00:00:00-03:00",
+          "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+        },
+        "sources": [
+          {
+            "evidence_id": "SYS-047",
+            "origin": "Sistema de contratos simulado",
+            "source_id": "NIM-047",
+            "source_at": "2026-12-05T15:00:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "3",
+            "locator": "Contratos / NIM-047 / histórico / registro 3",
+            "title": "Contrato de prestação de serviços",
+            "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+          },
+          {
+            "evidence_id": "EML-071",
+            "origin": "Export de e-mails simulado",
+            "source_id": "EML-071",
+            "source_at": "2026-12-05T16:32:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+            "title": "Aprovação formal · NIM-047",
+            "author": "Marina Costa",
+            "role": "Diretora jurídica · aprovadora autorizada",
+            "authorized": true,
+            "formal": true,
+            "contract_id": "NIM-047",
+            "version": "v3",
+            "decision": "approve",
+            "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v3, para encaminhamento à conferência final. Marina Costa."
+          }
+        ],
+        "excluded_evidence": [
+          {
+            "evidence_id": "MSG-018",
+            "origin": "Export de mensagens simulado",
+            "source_id": "MSG-018",
+            "source_at": "2026-12-05T16:48:00-03:00",
+            "captured_at": "2026-12-05T16:49:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+            "title": "Re: Nimbo",
+            "author": "Equipe comercial",
+            "formal": false,
+            "authorized": false,
+            "contract_id": null,
+            "version": null,
+            "text": "aprovado",
+            "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+          }
+        ],
+        "gaps_or_conflicts": [],
+        "verification": {
+          "state": "aplicável",
+          "recommendation": "Pode seguir para conferência final",
+          "identity": true,
+          "version_match": true,
+          "authority": true,
+          "rule_active": true
+        },
+        "next_action": {
+          "role": "Diretora jurídica · Marina Costa",
+          "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
+        }
+      },
+      "excluded_evidence": [
+        {
+          "evidence_id": "MSG-018",
+          "origin": "Export de mensagens simulado",
+          "source_id": "MSG-018",
+          "source_at": "2026-12-05T16:48:00-03:00",
+          "captured_at": "2026-12-05T16:49:00-03:00",
+          "revision": "1",
+          "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+          "title": "Re: Nimbo",
+          "author": "Equipe comercial",
+          "formal": false,
+          "authorized": false,
+          "contract_id": null,
+          "version": null,
+          "text": "aprovado",
+          "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+        }
+      ],
+      "gaps_or_conflicts": [],
+      "next_action": {
+        "role": "Diretora jurídica · Marina Costa",
+        "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
+      },
+      "recommendation": "Pode seguir para conferência final",
+      "explanation": "A versão v3 do contrato NIM-047 está vigente e a versão v2 foi substituída. O sistema de contratos simulado confirmou que a versão v3 está vigente desde 05/12/2026 às 15h00.",
+      "evidence_ids": [
+        "SYS-047",
+        "EML-071"
+      ],
+      "execution_mode": "real_model",
+      "model_audit": {
+        "provider": "llama.cpp local CPU",
+        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
+        "context_sha256": "75cf43e0472929db71875565fbffa0d680dbbbfa4af79a86e8371dae85864262",
+        "context_consumed": true,
+        "request_context": {
+          "contract_id": "NIM-047",
+          "version": "v3",
+          "as_of": "2026-12-05T16:50:00-03:00",
+          "timezone": "America/Sao_Paulo",
+          "snapshot_id": "RUN-F04A354206",
+          "rule": {
+            "id": "POL-ASS-01",
+            "version": "v1",
+            "valid_from": "2026-01-01T00:00:00-03:00",
+            "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+          },
+          "sources": [
+            {
+              "evidence_id": "SYS-047",
+              "origin": "Sistema de contratos simulado",
+              "source_id": "NIM-047",
+              "source_at": "2026-12-05T15:00:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "3",
+              "locator": "Contratos / NIM-047 / histórico / registro 3",
+              "title": "Contrato de prestação de serviços",
+              "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+            },
+            {
+              "evidence_id": "EML-071",
+              "origin": "Export de e-mails simulado",
+              "source_id": "EML-071",
+              "source_at": "2026-12-05T16:32:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "1",
+              "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+              "title": "Aprovação formal · NIM-047",
+              "author": "Marina Costa",
+              "role": "Diretora jurídica · aprovadora autorizada",
+              "authorized": true,
+              "formal": true,
+              "contract_id": "NIM-047",
+              "version": "v3",
+              "decision": "approve",
+              "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v3, para encaminhamento à conferência final. Marina Costa."
+            }
+          ],
+          "excluded_evidence": [
+            {
+              "evidence_id": "MSG-018",
+              "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+              "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+            }
+          ],
+          "gaps_or_conflicts": [],
+          "verification": {
+            "state": "aplicável",
+            "recommendation": "Pode seguir para conferência final",
+            "identity": true,
+            "version_match": true,
+            "authority": true,
+            "rule_active": true
+          },
+          "next_action": {
+            "role": "Diretora jurídica · Marina Costa",
+            "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
+          }
+        },
+        "usage": {
+          "prompt_tokens": 947,
+          "completion_tokens": 103,
+          "total_tokens": 1050
+        },
+        "validated": true
+      },
+      "ai_error": null
+    },
+    {
+      "run_id": "RUN-862E7C9CD6",
+      "scenario": "B",
+      "executed_at": "2026-12-05T15:48:59.452794+00:00",
+      "contract_id": "NIM-047",
+      "version": "v3",
+      "state": "divergente",
+      "as_of": "2026-12-05T16:50:00-03:00",
+      "expected": "Pedir aprovação da versão atual",
+      "observed": "Pedir aprovação da versão atual",
+      "context": {
+        "contract_id": "NIM-047",
+        "version": "v3",
+        "as_of": "2026-12-05T16:50:00-03:00",
+        "timezone": "America/Sao_Paulo",
+        "snapshot_id": "RUN-862E7C9CD6",
+        "rule": {
+          "id": "POL-ASS-01",
+          "version": "v1",
+          "valid_from": "2026-01-01T00:00:00-03:00",
+          "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+        },
+        "sources": [
+          {
+            "evidence_id": "SYS-047",
+            "origin": "Sistema de contratos simulado",
+            "source_id": "NIM-047",
+            "source_at": "2026-12-05T15:00:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "3",
+            "locator": "Contratos / NIM-047 / histórico / registro 3",
+            "title": "Contrato de prestação de serviços",
+            "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+          },
+          {
+            "evidence_id": "EML-071",
+            "origin": "Export de e-mails simulado",
+            "source_id": "EML-071",
+            "source_at": "2026-12-05T16:32:00-03:00",
+            "captured_at": "2026-12-05T16:50:00-03:00",
+            "revision": "2",
+            "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+            "title": "Aprovação formal · NIM-047",
+            "author": "Marina Costa",
+            "role": "Diretora jurídica · aprovadora autorizada",
+            "authorized": true,
+            "formal": true,
+            "contract_id": "NIM-047",
+            "version": "v2",
+            "decision": "approve",
+            "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v2, para encaminhamento à conferência final. Marina Costa."
+          }
+        ],
+        "excluded_evidence": [
+          {
+            "evidence_id": "MSG-018",
+            "origin": "Export de mensagens simulado",
+            "source_id": "MSG-018",
+            "source_at": "2026-12-05T16:48:00-03:00",
+            "captured_at": "2026-12-05T16:49:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+            "title": "Re: Nimbo",
+            "author": "Equipe comercial",
+            "formal": false,
+            "authorized": false,
+            "contract_id": null,
+            "version": null,
+            "text": "aprovado",
+            "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+          }
+        ],
+        "gaps_or_conflicts": [
+          "EML-071 aprova v2; a versão vigente no sistema é v3."
+        ],
+        "verification": {
+          "state": "divergente",
+          "recommendation": "Pedir aprovação da versão atual",
+          "identity": true,
+          "version_match": false,
+          "authority": true,
+          "rule_active": true
+        },
+        "next_action": {
+          "role": "Diretora jurídica · Marina Costa",
+          "action": "Solicitar aprovação formal da v3 à diretora jurídica."
+        }
+      },
+      "excluded_evidence": [
+        {
+          "evidence_id": "MSG-018",
+          "origin": "Export de mensagens simulado",
+          "source_id": "MSG-018",
+          "source_at": "2026-12-05T16:48:00-03:00",
+          "captured_at": "2026-12-05T16:49:00-03:00",
+          "revision": "1",
+          "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+          "title": "Re: Nimbo",
+          "author": "Equipe comercial",
+          "formal": false,
+          "authorized": false,
+          "contract_id": null,
+          "version": null,
+          "text": "aprovado",
+          "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+        }
+      ],
+      "gaps_or_conflicts": [
+        "EML-071 aprova v2; a versão vigente no sistema é v3."
+      ],
+      "next_action": {
+        "role": "Diretora jurídica · Marina Costa",
+        "action": "Solicitar aprovação formal da v3 à diretora jurídica."
+      },
+      "recommendation": "Pedir aprovação da versão atual",
+      "explanation": "O sistema informa que a versão v3 está vigente desde 05/12/2026 às 15h00, mas a versão v2 foi substituída. O contrato deve ser aprovado com a versão v3 para garantir a integridade legal.",
+      "evidence_ids": [
+        "SYS-047",
+        "EML-071"
+      ],
+      "execution_mode": "real_model",
+      "model_audit": {
+        "provider": "llama.cpp local CPU",
+        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
+        "context_sha256": "0a1243a51b6ce3c82bd4416f6c891c307fce7329de2fb6f0d23f7e109c2ecc8a",
+        "context_consumed": true,
+        "request_context": {
+          "contract_id": "NIM-047",
+          "version": "v3",
+          "as_of": "2026-12-05T16:50:00-03:00",
+          "timezone": "America/Sao_Paulo",
+          "snapshot_id": "RUN-862E7C9CD6",
+          "rule": {
+            "id": "POL-ASS-01",
+            "version": "v1",
+            "valid_from": "2026-01-01T00:00:00-03:00",
+            "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+          },
+          "sources": [
+            {
+              "evidence_id": "SYS-047",
+              "origin": "Sistema de contratos simulado",
+              "source_id": "NIM-047",
+              "source_at": "2026-12-05T15:00:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "3",
+              "locator": "Contratos / NIM-047 / histórico / registro 3",
+              "title": "Contrato de prestação de serviços",
+              "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+            },
+            {
+              "evidence_id": "EML-071",
+              "origin": "Export de e-mails simulado",
+              "source_id": "EML-071",
+              "source_at": "2026-12-05T16:32:00-03:00",
+              "captured_at": "2026-12-05T16:50:00-03:00",
+              "revision": "2",
+              "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+              "title": "Aprovação formal · NIM-047",
+              "author": "Marina Costa",
+              "role": "Diretora jurídica · aprovadora autorizada",
+              "authorized": true,
+              "formal": true,
+              "contract_id": "NIM-047",
+              "version": "v2",
+              "decision": "approve",
+              "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v2, para encaminhamento à conferência final. Marina Costa."
+            }
+          ],
+          "excluded_evidence": [
+            {
+              "evidence_id": "MSG-018",
+              "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+              "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+            }
+          ],
+          "gaps_or_conflicts": [
+            "EML-071 aprova v2; a versão vigente no sistema é v3."
+          ],
+          "verification": {
+            "state": "divergente",
+            "recommendation": "Pedir aprovação da versão atual",
+            "identity": true,
+            "version_match": false,
+            "authority": true,
+            "rule_active": true
+          },
+          "next_action": {
+            "role": "Diretora jurídica · Marina Costa",
+            "action": "Solicitar aprovação formal da v3 à diretora jurídica."
+          }
+        },
+        "usage": {
+          "prompt_tokens": 971,
+          "completion_tokens": 106,
+          "total_tokens": 1077
+        },
+        "validated": true
+      },
+      "ai_error": null
+    },
+    {
+      "run_id": "RUN-4B2B0B11F7",
+      "scenario": "different_id",
+      "executed_at": "2026-12-05T15:49:27.415790+00:00",
+      "contract_id": "NIM-047",
+      "version": "v3",
+      "state": "evidência insuficiente",
+      "as_of": "2026-12-05T16:50:00-03:00",
+      "expected": "Solicitar evidência formal vinculada",
+      "observed": "Solicitar evidência formal vinculada",
+      "context": {
+        "contract_id": "NIM-047",
+        "version": "v3",
+        "as_of": "2026-12-05T16:50:00-03:00",
+        "timezone": "America/Sao_Paulo",
+        "snapshot_id": "RUN-4B2B0B11F7",
+        "rule": {
+          "id": "POL-ASS-01",
+          "version": "v1",
+          "valid_from": "2026-01-01T00:00:00-03:00",
+          "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+        },
+        "sources": [
+          {
+            "evidence_id": "SYS-047",
+            "origin": "Sistema de contratos simulado",
+            "source_id": "NIM-047",
+            "source_at": "2026-12-05T15:00:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "3",
+            "locator": "Contratos / NIM-047 / histórico / registro 3",
+            "title": "Contrato de prestação de serviços",
+            "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+          }
+        ],
+        "excluded_evidence": [
+          {
+            "evidence_id": "EML-071",
+            "origin": "Export de e-mails simulado",
+            "source_id": "EML-071",
+            "source_at": "2026-12-05T16:32:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+            "title": "Aprovação formal · NIM-047",
+            "author": "Marina Costa",
+            "role": "Diretora jurídica · aprovadora autorizada",
+            "authorized": true,
+            "formal": true,
+            "contract_id": "NIM-048",
+            "version": "v3",
+            "decision": "approve",
+            "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-048, versão v3, para encaminhamento à conferência final. Marina Costa.",
+            "reason": "ID explícito NIM-048 não corresponde a NIM-047; sem vínculo por nome."
+          },
+          {
+            "evidence_id": "MSG-018",
+            "origin": "Export de mensagens simulado",
+            "source_id": "MSG-018",
+            "source_at": "2026-12-05T16:48:00-03:00",
+            "captured_at": "2026-12-05T16:49:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+            "title": "Re: Nimbo",
+            "author": "Equipe comercial",
+            "formal": false,
+            "authorized": false,
+            "contract_id": null,
+            "version": null,
+            "text": "aprovado",
+            "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+          }
+        ],
+        "gaps_or_conflicts": [
+          "Falta aprovação formal autorizada da versão vigente."
+        ],
+        "verification": {
+          "state": "evidência insuficiente",
+          "recommendation": "Solicitar evidência formal vinculada",
+          "identity": false,
+          "version_match": false,
+          "authority": false,
+          "rule_active": true
+        },
+        "next_action": {
+          "role": "Diretora jurídica · Marina Costa",
+          "action": "Encaminhar as evidências para revisão humana."
+        }
+      },
+      "excluded_evidence": [
+        {
+          "evidence_id": "EML-071",
+          "origin": "Export de e-mails simulado",
+          "source_id": "EML-071",
+          "source_at": "2026-12-05T16:32:00-03:00",
+          "captured_at": "2026-12-05T16:45:00-03:00",
+          "revision": "1",
+          "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+          "title": "Aprovação formal · NIM-047",
+          "author": "Marina Costa",
+          "role": "Diretora jurídica · aprovadora autorizada",
+          "authorized": true,
+          "formal": true,
+          "contract_id": "NIM-048",
+          "version": "v3",
+          "decision": "approve",
+          "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-048, versão v3, para encaminhamento à conferência final. Marina Costa.",
+          "reason": "ID explícito NIM-048 não corresponde a NIM-047; sem vínculo por nome."
+        },
+        {
+          "evidence_id": "MSG-018",
+          "origin": "Export de mensagens simulado",
+          "source_id": "MSG-018",
+          "source_at": "2026-12-05T16:48:00-03:00",
+          "captured_at": "2026-12-05T16:49:00-03:00",
+          "revision": "1",
+          "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+          "title": "Re: Nimbo",
+          "author": "Equipe comercial",
+          "formal": false,
+          "authorized": false,
+          "contract_id": null,
+          "version": null,
+          "text": "aprovado",
+          "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+        }
+      ],
+      "gaps_or_conflicts": [
+        "Falta aprovação formal autorizada da versão vigente."
+      ],
+      "next_action": {
+        "role": "Diretora jurídica · Marina Costa",
+        "action": "Encaminhar as evidências para revisão humana."
+      },
+      "recommendation": "Solicitar evidência formal vinculada",
+      "explanation": "O sistema não possui uma aprovação formal para a versão v3 do contrato NIM-047, o que indica um conflito entre a versão v3 e a versão v2. É necessário solicitar uma evidência formal para vincular a versão v3 ao contrato NIM-047.",
+      "evidence_ids": [
+        "SYS-047"
+      ],
+      "execution_mode": "real_model",
+      "model_audit": {
+        "provider": "llama.cpp local CPU",
+        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
+        "context_sha256": "5a0cf064ccd9e30344cae04640c8619ffed10dea3673367e416ddda400f3396a",
+        "context_consumed": true,
+        "request_context": {
+          "contract_id": "NIM-047",
+          "version": "v3",
+          "as_of": "2026-12-05T16:50:00-03:00",
+          "timezone": "America/Sao_Paulo",
+          "snapshot_id": "RUN-4B2B0B11F7",
+          "rule": {
+            "id": "POL-ASS-01",
+            "version": "v1",
+            "valid_from": "2026-01-01T00:00:00-03:00",
+            "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+          },
+          "sources": [
+            {
+              "evidence_id": "SYS-047",
+              "origin": "Sistema de contratos simulado",
+              "source_id": "NIM-047",
+              "source_at": "2026-12-05T15:00:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "3",
+              "locator": "Contratos / NIM-047 / histórico / registro 3",
+              "title": "Contrato de prestação de serviços",
+              "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+            }
+          ],
+          "excluded_evidence": [
+            {
+              "evidence_id": "EML-071",
+              "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+              "reason": "ID explícito NIM-048 não corresponde a NIM-047; sem vínculo por nome."
+            },
+            {
+              "evidence_id": "MSG-018",
+              "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+              "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+            }
+          ],
+          "gaps_or_conflicts": [
+            "Falta aprovação formal autorizada da versão vigente."
+          ],
+          "verification": {
+            "state": "evidência insuficiente",
+            "recommendation": "Solicitar evidência formal vinculada",
+            "identity": false,
+            "version_match": false,
+            "authority": false,
+            "rule_active": true
+          },
+          "next_action": {
+            "role": "Diretora jurídica · Marina Costa",
+            "action": "Encaminhar as evidências para revisão humana."
+          }
+        },
+        "usage": {
+          "prompt_tokens": 775,
+          "completion_tokens": 100,
+          "total_tokens": 875
+        },
+        "validated": true
+      },
+      "ai_error": null
+    },
+    {
+      "run_id": "RUN-B5C43B118A",
+      "scenario": "message_only",
+      "executed_at": "2026-12-05T15:49:51.710841+00:00",
+      "contract_id": "NIM-047",
+      "version": "v3",
+      "state": "evidência insuficiente",
+      "as_of": "2026-12-05T16:50:00-03:00",
+      "expected": "Solicitar evidência formal vinculada",
+      "observed": "Solicitar evidência formal vinculada",
+      "context": {
+        "contract_id": "NIM-047",
+        "version": "v3",
+        "as_of": "2026-12-05T16:50:00-03:00",
+        "timezone": "America/Sao_Paulo",
+        "snapshot_id": "RUN-B5C43B118A",
+        "rule": {
+          "id": "POL-ASS-01",
+          "version": "v1",
+          "valid_from": "2026-01-01T00:00:00-03:00",
+          "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+        },
+        "sources": [
+          {
+            "evidence_id": "SYS-047",
+            "origin": "Sistema de contratos simulado",
+            "source_id": "NIM-047",
+            "source_at": "2026-12-05T15:00:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "3",
+            "locator": "Contratos / NIM-047 / histórico / registro 3",
+            "title": "Contrato de prestação de serviços",
+            "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+          }
+        ],
+        "excluded_evidence": [
+          {
+            "evidence_id": "MSG-018",
+            "origin": "Export de mensagens simulado",
+            "source_id": "MSG-018",
+            "source_at": "2026-12-05T16:48:00-03:00",
+            "captured_at": "2026-12-05T16:49:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+            "title": "Re: Nimbo",
+            "author": "Equipe comercial",
+            "formal": false,
+            "authorized": false,
+            "contract_id": null,
+            "version": null,
+            "text": "aprovado",
+            "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+          }
+        ],
+        "gaps_or_conflicts": [
+          "Falta aprovação formal autorizada da versão vigente."
+        ],
+        "verification": {
+          "state": "evidência insuficiente",
+          "recommendation": "Solicitar evidência formal vinculada",
+          "identity": false,
+          "version_match": false,
+          "authority": false,
+          "rule_active": true
+        },
+        "next_action": {
+          "role": "Diretora jurídica · Marina Costa",
+          "action": "Encaminhar as evidências para revisão humana."
+        }
+      },
+      "excluded_evidence": [
+        {
+          "evidence_id": "MSG-018",
+          "origin": "Export de mensagens simulado",
+          "source_id": "MSG-018",
+          "source_at": "2026-12-05T16:48:00-03:00",
+          "captured_at": "2026-12-05T16:49:00-03:00",
+          "revision": "1",
+          "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+          "title": "Re: Nimbo",
+          "author": "Equipe comercial",
+          "formal": false,
+          "authorized": false,
+          "contract_id": null,
+          "version": null,
+          "text": "aprovado",
+          "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+        }
+      ],
+      "gaps_or_conflicts": [
+        "Falta aprovação formal autorizada da versão vigente."
+      ],
+      "next_action": {
+        "role": "Diretora jurídica · Marina Costa",
+        "action": "Encaminhar as evidências para revisão humana."
+      },
+      "recommendation": "Solicitar evidência formal vinculada",
+      "explanation": "A versão do e-mail não está vinculada à versão vigente do sistema, o que pode levar a confusão e inconsistências. É necessário solicitar evidências formais vinculadas para garantir a integridade e consistência dos dados.",
+      "evidence_ids": [
+        "SYS-047"
+      ],
+      "execution_mode": "real_model",
+      "model_audit": {
+        "provider": "llama.cpp local CPU",
+        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
+        "context_sha256": "ab21730d6bfbe11205e1000d03522870561e38bf92bc2d273f8cbb3952b6541e",
+        "context_consumed": true,
+        "request_context": {
+          "contract_id": "NIM-047",
+          "version": "v3",
+          "as_of": "2026-12-05T16:50:00-03:00",
+          "timezone": "America/Sao_Paulo",
+          "snapshot_id": "RUN-B5C43B118A",
+          "rule": {
+            "id": "POL-ASS-01",
+            "version": "v1",
+            "valid_from": "2026-01-01T00:00:00-03:00",
+            "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+          },
+          "sources": [
+            {
+              "evidence_id": "SYS-047",
+              "origin": "Sistema de contratos simulado",
+              "source_id": "NIM-047",
+              "source_at": "2026-12-05T15:00:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "3",
+              "locator": "Contratos / NIM-047 / histórico / registro 3",
+              "title": "Contrato de prestação de serviços",
+              "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+            }
+          ],
+          "excluded_evidence": [
+            {
+              "evidence_id": "MSG-018",
+              "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+              "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+            }
+          ],
+          "gaps_or_conflicts": [
+            "Falta aprovação formal autorizada da versão vigente."
+          ],
+          "verification": {
+            "state": "evidência insuficiente",
+            "recommendation": "Solicitar evidência formal vinculada",
+            "identity": false,
+            "version_match": false,
+            "authority": false,
+            "rule_active": true
+          },
+          "next_action": {
+            "role": "Diretora jurídica · Marina Costa",
+            "action": "Encaminhar as evidências para revisão humana."
+          }
+        },
+        "usage": {
+          "prompt_tokens": 704,
+          "completion_tokens": 88,
+          "total_tokens": 792
+        },
+        "validated": true
+      },
+      "ai_error": null
+    },
+    {
+      "run_id": "RUN-15E34D59E2",
+      "scenario": "conflict",
+      "executed_at": "2026-12-05T15:50:13.883809+00:00",
+      "contract_id": "NIM-047",
+      "version": "v3",
+      "state": "conflito",
+      "as_of": "2026-12-05T16:50:00-03:00",
+      "expected": "Revisão humana necessária",
+      "observed": "Revisão humana necessária",
+      "context": {
+        "contract_id": "NIM-047",
+        "version": "v3",
+        "as_of": "2026-12-05T16:50:00-03:00",
+        "timezone": "America/Sao_Paulo",
+        "snapshot_id": "RUN-15E34D59E2",
+        "rule": {
+          "id": "POL-ASS-01",
+          "version": "v1",
+          "valid_from": "2026-01-01T00:00:00-03:00",
+          "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+        },
+        "sources": [
+          {
+            "evidence_id": "SYS-047",
+            "origin": "Sistema de contratos simulado",
+            "source_id": "NIM-047",
+            "source_at": "2026-12-05T15:00:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "3",
+            "locator": "Contratos / NIM-047 / histórico / registro 3",
+            "title": "Contrato de prestação de serviços",
+            "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+          },
+          {
+            "evidence_id": "EML-071",
+            "origin": "Export de e-mails simulado",
+            "source_id": "EML-071",
+            "source_at": "2026-12-05T16:32:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+            "title": "Aprovação formal · NIM-047",
+            "author": "Marina Costa",
+            "role": "Diretora jurídica · aprovadora autorizada",
+            "authorized": true,
+            "formal": true,
+            "contract_id": "NIM-047",
+            "version": "v3",
+            "decision": "approve",
+            "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v3, para encaminhamento à conferência final. Marina Costa."
+          },
+          {
+            "evidence_id": "EML-072",
+            "origin": "Export de e-mails simulado",
+            "source_id": "EML-072",
+            "source_at": "2026-12-05T16:32:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / aprovações / EML-072 / corpo §1",
+            "title": "Suspensão formal · NIM-047",
+            "author": "Marina Costa",
+            "role": "Diretora jurídica · aprovadora autorizada",
+            "authorized": true,
+            "formal": true,
+            "contract_id": "NIM-047",
+            "version": "v3",
+            "decision": "deny",
+            "text": "Não autorizo o encaminhamento do contrato NIM-047, versão v3. Solicito revisão humana. Marina Costa."
+          }
+        ],
+        "excluded_evidence": [
+          {
+            "evidence_id": "MSG-018",
+            "origin": "Export de mensagens simulado",
+            "source_id": "MSG-018",
+            "source_at": "2026-12-05T16:48:00-03:00",
+            "captured_at": "2026-12-05T16:49:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+            "title": "Re: Nimbo",
+            "author": "Equipe comercial",
+            "formal": false,
+            "authorized": false,
+            "contract_id": null,
+            "version": null,
+            "text": "aprovado",
+            "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+          }
+        ],
+        "gaps_or_conflicts": [
+          "Aprovação e suspensão formais aplicáveis à v3 coexistem."
+        ],
+        "verification": {
+          "state": "conflito",
+          "recommendation": "Revisão humana necessária",
+          "identity": true,
+          "version_match": true,
+          "authority": true,
+          "rule_active": true
+        },
+        "next_action": {
+          "role": "Diretora jurídica · Marina Costa",
+          "action": "Encaminhar as evidências para revisão humana."
+        }
+      },
+      "excluded_evidence": [
+        {
+          "evidence_id": "MSG-018",
+          "origin": "Export de mensagens simulado",
+          "source_id": "MSG-018",
+          "source_at": "2026-12-05T16:48:00-03:00",
+          "captured_at": "2026-12-05T16:49:00-03:00",
+          "revision": "1",
+          "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+          "title": "Re: Nimbo",
+          "author": "Equipe comercial",
+          "formal": false,
+          "authorized": false,
+          "contract_id": null,
+          "version": null,
+          "text": "aprovado",
+          "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+        }
+      ],
+      "gaps_or_conflicts": [
+        "Aprovação e suspensão formais aplicáveis à v3 coexistem."
+      ],
+      "next_action": {
+        "role": "Diretora jurídica · Marina Costa",
+        "action": "Encaminhar as evidências para revisão humana."
+      },
+      "recommendation": "Revisão humana necessária",
+      "explanation": "O sistema está em conflito com a versão v3 do contrato NIM-047, pois a versão v2 foi substituída e a versão v3 está vigente desde 05/12/2026 às 15h00. A versão v3 não foi aprovada formalmente, o que é um conflito com a norma de aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à v",
+      "evidence_ids": [
+        "SYS-047",
+        "EML-071",
+        "EML-072"
+      ],
+      "execution_mode": "real_model",
+      "model_audit": {
+        "provider": "llama.cpp local CPU",
+        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
+        "context_sha256": "34accdbc12f87798dc856f6c97bd04e4396b692a9eeabc732ebc34ea9b588e33",
+        "context_consumed": true,
+        "request_context": {
+          "contract_id": "NIM-047",
+          "version": "v3",
+          "as_of": "2026-12-05T16:50:00-03:00",
+          "timezone": "America/Sao_Paulo",
+          "snapshot_id": "RUN-15E34D59E2",
+          "rule": {
+            "id": "POL-ASS-01",
+            "version": "v1",
+            "valid_from": "2026-01-01T00:00:00-03:00",
+            "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+          },
+          "sources": [
+            {
+              "evidence_id": "SYS-047",
+              "origin": "Sistema de contratos simulado",
+              "source_id": "NIM-047",
+              "source_at": "2026-12-05T15:00:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "3",
+              "locator": "Contratos / NIM-047 / histórico / registro 3",
+              "title": "Contrato de prestação de serviços",
+              "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+            },
+            {
+              "evidence_id": "EML-071",
+              "origin": "Export de e-mails simulado",
+              "source_id": "EML-071",
+              "source_at": "2026-12-05T16:32:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "1",
+              "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+              "title": "Aprovação formal · NIM-047",
+              "author": "Marina Costa",
+              "role": "Diretora jurídica · aprovadora autorizada",
+              "authorized": true,
+              "formal": true,
+              "contract_id": "NIM-047",
+              "version": "v3",
+              "decision": "approve",
+              "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v3, para encaminhamento à conferência final. Marina Costa."
+            },
+            {
+              "evidence_id": "EML-072",
+              "origin": "Export de e-mails simulado",
+              "source_id": "EML-072",
+              "source_at": "2026-12-05T16:32:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "1",
+              "locator": "Caixa sintética / aprovações / EML-072 / corpo §1",
+              "title": "Suspensão formal · NIM-047",
+              "author": "Marina Costa",
+              "role": "Diretora jurídica · aprovadora autorizada",
+              "authorized": true,
+              "formal": true,
+              "contract_id": "NIM-047",
+              "version": "v3",
+              "decision": "deny",
+              "text": "Não autorizo o encaminhamento do contrato NIM-047, versão v3. Solicito revisão humana. Marina Costa."
+            }
+          ],
+          "excluded_evidence": [
+            {
+              "evidence_id": "MSG-018",
+              "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+              "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+            }
+          ],
+          "gaps_or_conflicts": [
+            "Aprovação e suspensão formais aplicáveis à v3 coexistem."
+          ],
+          "verification": {
+            "state": "conflito",
+            "recommendation": "Revisão humana necessária",
+            "identity": true,
+            "version_match": true,
+            "authority": true,
+            "rule_active": true
+          },
+          "next_action": {
+            "role": "Diretora jurídica · Marina Costa",
+            "action": "Encaminhar as evidências para revisão humana."
+          }
+        },
+        "usage": {
+          "prompt_tokens": 1203,
+          "completion_tokens": 153,
+          "total_tokens": 1356
+        },
+        "validated": true
+      },
+      "ai_error": null
+    },
+    {
+      "run_id": "RUN-946C9BC5BC",
+      "scenario": "ai_failure",
+      "executed_at": "2026-12-05T15:50:56.708128+00:00",
+      "contract_id": "NIM-047",
+      "version": "v3",
+      "state": "aplicável",
+      "as_of": "2026-12-05T16:50:00-03:00",
+      "expected": "Pode seguir para conferência final",
+      "observed": "Pode seguir para conferência final",
+      "context": {
+        "contract_id": "NIM-047",
+        "version": "v3",
+        "as_of": "2026-12-05T16:50:00-03:00",
+        "timezone": "America/Sao_Paulo",
+        "snapshot_id": "RUN-946C9BC5BC",
+        "rule": {
+          "id": "POL-ASS-01",
+          "version": "v1",
+          "valid_from": "2026-01-01T00:00:00-03:00",
+          "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+        },
+        "sources": [
+          {
+            "evidence_id": "SYS-047",
+            "origin": "Sistema de contratos simulado",
+            "source_id": "NIM-047",
+            "source_at": "2026-12-05T15:00:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "3",
+            "locator": "Contratos / NIM-047 / histórico / registro 3",
+            "title": "Contrato de prestação de serviços",
+            "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+          },
+          {
+            "evidence_id": "EML-071",
+            "origin": "Export de e-mails simulado",
+            "source_id": "EML-071",
+            "source_at": "2026-12-05T16:32:00-03:00",
+            "captured_at": "2026-12-05T16:45:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+            "title": "Aprovação formal · NIM-047",
+            "author": "Marina Costa",
+            "role": "Diretora jurídica · aprovadora autorizada",
+            "authorized": true,
+            "formal": true,
+            "contract_id": "NIM-047",
+            "version": "v3",
+            "decision": "approve",
+            "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v3, para encaminhamento à conferência final. Marina Costa."
+          }
+        ],
+        "excluded_evidence": [
+          {
+            "evidence_id": "MSG-018",
+            "origin": "Export de mensagens simulado",
+            "source_id": "MSG-018",
+            "source_at": "2026-12-05T16:48:00-03:00",
+            "captured_at": "2026-12-05T16:49:00-03:00",
+            "revision": "1",
+            "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+            "title": "Re: Nimbo",
+            "author": "Equipe comercial",
+            "formal": false,
+            "authorized": false,
+            "contract_id": null,
+            "version": null,
+            "text": "aprovado",
+            "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+          }
+        ],
+        "gaps_or_conflicts": [],
+        "verification": {
+          "state": "aplicável",
+          "recommendation": "Pode seguir para conferência final",
+          "identity": true,
+          "version_match": true,
+          "authority": true,
+          "rule_active": true
+        },
+        "next_action": {
+          "role": "Diretora jurídica · Marina Costa",
+          "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
+        }
+      },
+      "excluded_evidence": [
+        {
+          "evidence_id": "MSG-018",
+          "origin": "Export de mensagens simulado",
+          "source_id": "MSG-018",
+          "source_at": "2026-12-05T16:48:00-03:00",
+          "captured_at": "2026-12-05T16:49:00-03:00",
+          "revision": "1",
+          "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+          "title": "Re: Nimbo",
+          "author": "Equipe comercial",
+          "formal": false,
+          "authorized": false,
+          "contract_id": null,
+          "version": null,
+          "text": "aprovado",
+          "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+        }
+      ],
+      "gaps_or_conflicts": [],
+      "next_action": {
+        "role": "Diretora jurídica · Marina Costa",
+        "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
+      },
+      "recommendation": "Pode seguir para conferência final",
+      "explanation": "O motor determinístico encontrou aprovação formal autorizada do mesmo contrato e versão vigente. Conferência humana ainda é necessária.",
+      "evidence_ids": [
+        "SYS-047",
+        "EML-071"
+      ],
+      "execution_mode": "deterministic_fallback",
+      "model_audit": {
+        "provider": "llama.cpp local CPU",
+        "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
+        "context_sha256": "fada629d381daeef028222f20079950b134dc553f5c607fc9dd07212371c726d",
+        "context_consumed": false,
+        "request_context": {
+          "contract_id": "NIM-047",
+          "version": "v3",
+          "as_of": "2026-12-05T16:50:00-03:00",
+          "timezone": "America/Sao_Paulo",
+          "snapshot_id": "RUN-946C9BC5BC",
+          "rule": {
+            "id": "POL-ASS-01",
+            "version": "v1",
+            "valid_from": "2026-01-01T00:00:00-03:00",
+            "text": "Aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à versão vigente. Conflito formal aplicável exige revisão humana. Mensagem genérica não substitui vinculação."
+          },
+          "sources": [
+            {
+              "evidence_id": "SYS-047",
+              "origin": "Sistema de contratos simulado",
+              "source_id": "NIM-047",
+              "source_at": "2026-12-05T15:00:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "3",
+              "locator": "Contratos / NIM-047 / histórico / registro 3",
+              "title": "Contrato de prestação de serviços",
+              "text": "NIM-047 · Nimbo Serviços. A versão v3 está vigente desde 05/12/2026 às 15h00. A versão v2 foi substituída. Encaminhamento sujeito à aprovação correspondente e à conferência humana final."
+            },
+            {
+              "evidence_id": "EML-071",
+              "origin": "Export de e-mails simulado",
+              "source_id": "EML-071",
+              "source_at": "2026-12-05T16:32:00-03:00",
+              "captured_at": "2026-12-05T16:45:00-03:00",
+              "revision": "1",
+              "locator": "Caixa sintética / aprovações / EML-071 / corpo §1",
+              "title": "Aprovação formal · NIM-047",
+              "author": "Marina Costa",
+              "role": "Diretora jurídica · aprovadora autorizada",
+              "authorized": true,
+              "formal": true,
+              "contract_id": "NIM-047",
+              "version": "v3",
+              "decision": "approve",
+              "text": "Na qualidade de diretora jurídica e aprovadora autorizada, aprovo formalmente o contrato NIM-047, versão v3, para encaminhamento à conferência final. Marina Costa."
+            }
+          ],
+          "excluded_evidence": [
+            {
+              "evidence_id": "MSG-018",
+              "locator": "Caixa sintética / mensagens / MSG-018 / corpo §1",
+              "reason": "Sem aprovação formal, ID e versão explícitos. “aprovado” isolado não vincula a decisão."
+            }
+          ],
+          "gaps_or_conflicts": [],
+          "verification": {
+            "state": "aplicável",
+            "recommendation": "Pode seguir para conferência final",
+            "identity": true,
+            "version_match": true,
+            "authority": true,
+            "rule_active": true
+          },
+          "next_action": {
+            "role": "Diretora jurídica · Marina Costa",
+            "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
+          }
+        }
+      },
+      "ai_error": "Falha da IA injetada pelo cenário de teste",
+      "ai_state": "IA indisponível"
+    }
+  ],
+  "duplicate_ignored": true,
+  "model_requirement_met": true
+}
