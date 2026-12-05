@@ -135,7 +135,7 @@ def display(value, kind):
 def substantive_text(value):
     value=value.strip(' \t\r\n;,.-')
     empty={'n/a','a preencher','a definir','a ser definido','a ser definida','preencher','inserir','pendente','nao informado','nao informada','nao preenchido','nao preenchida','nao identificado','nao identificada','nao especificado','nao especificada','sem informacao','sem identificacao'}
-    if not re.search(r'[^\W_]',value) or norm(value) in empty:
+    if not re.search(r'[^\W_]',value) or norm(value) in empty or re.fullmatch(r'n\s*[/\.\-]\s*[ad]',norm(value)):
         return None
     # An otherwise unknown sublabel with no content is still not an answer.
     if re.fullmatch(r'[^:;]+:\s*[\W_]*',value):
