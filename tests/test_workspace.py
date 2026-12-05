@@ -50,6 +50,9 @@ class WorkspaceHTTPTests(unittest.TestCase):
         self.assertTrue(len(body['access_key'])==48)
         return headers['Set-Cookie'].split(';')[0],body['access_key']
 
+    def document(self):
+        return {'name':'minuta.txt','kind':'minuta','content_b64':base64.b64encode(b'Multa por atraso: 2%.').decode()}
+
     def test_private_state_requires_access(self):
         self.assertEqual(self.request('state')[0],401)
 
@@ -117,7 +120,7 @@ class WorkspaceHTTPTests(unittest.TestCase):
             self.assertEqual({r[0] for r in db.execute('SELECT id FROM workspaces')},{'files','settings'})
 
     def test_deleting_the_last_document_does_not_expire_a_used_workspace(self):
-        _,cookie=self.create('Já utilizado')
+        cookie,_=self.create('Já utilizado')
         with workspace.connect() as db:
             row=db.execute('SELECT id,payload FROM workspaces').fetchone();state=json.loads(row[1])
             state['created_at']='2000-01-01T00:00:00+00:00'
@@ -128,7 +131,7 @@ class WorkspaceHTTPTests(unittest.TestCase):
         self.assertEqual(self.request('state',cookie=cookie)[0],200)
 
     def test_storage_budget_also_covers_signups_but_never_blocks_cleanup(self):
-        _,cookie=self.create('Orçamento')
+        cookie,_=self.create('Orçamento')
         _,state,_=self.request('upload',self.document(),cookie)
         with patch.object(workspace,'MAX_STATE_BYTES',1):
             self.assertEqual(self.request('create',{'company':'Sem espaço'})[0],507)

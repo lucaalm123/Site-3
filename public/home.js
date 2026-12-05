@@ -1,6 +1,6 @@
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const panels=[...document.querySelectorAll('.journey-panel')];
-const dots=[...document.querySelectorAll('.journey-progress i')];
+const dots=[...document.querySelectorAll('.journey-progress a')];
 const journey=document.querySelector('.journey');
 const actor=document.querySelector('#journey-cat');
 const heroCat=document.querySelector('#hero-cat');
@@ -10,6 +10,22 @@ let moving=false,scheduled=false,lastStep=-1;
 const labels=['01 / A BASE É SUA.','02 / A MINUTA TEM HISTÓRIA.','03 / O CONTEXTO CONTINUA.'];
 const chips=['Política + contrato + contexto','Uma minuta. Suas evidências.','Fonte oficial. Revisão humana.'];
 const poses=['walk','point','wave'];
+function showStep(step){
+  panels.forEach((panel,i)=>panel.hidden=moving&&i!==step);
+  dots.forEach((dot,i)=>{dot.classList.toggle('active',i===step);if(i===step)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');});
+  document.querySelector('#scene-label').textContent=labels[step];
+  document.querySelector('#scene-chip').textContent=chips[step];
+  actor.dataset.pose=poses[step];lastStep=step;
+}
+function chooseStep(step){
+  showStep(step);
+  if(moving){const rect=journey.getBoundingClientRect();const range=Math.max(1,rect.height-innerHeight);scrollTo({top:scrollY+rect.top+range*(step+.5)/panels.length,behavior:'instant'});}
+  else panels[step].scrollIntoView({block:'start',behavior:'instant'});
+}
+dots.forEach((dot,index)=>{
+  dot.addEventListener('click',event=>{event.preventDefault();chooseStep(index);});
+  dot.addEventListener('keydown',event=>{let next=index;if(['ArrowRight','ArrowDown'].includes(event.key))next=(index+1)%dots.length;else if(['ArrowLeft','ArrowUp'].includes(event.key))next=(index+dots.length-1)%dots.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=dots.length-1;else return;event.preventDefault();dots[next].focus({preventScroll:true});chooseStep(next);});
+});
 function render(){
   scheduled=false;
   if(!moving)return;
@@ -18,11 +34,7 @@ function render(){
   const progress=Math.max(0,Math.min(1,-rect.top/range));
   const step=Math.min(2,Math.floor(progress*3));
   if(step!==lastStep){
-    panels.forEach((panel,i)=>panel.hidden=i!==step);
-    dots.forEach((dot,i)=>dot.classList.toggle('active',i===step));
-    document.querySelector('#scene-label').textContent=labels[step];
-    document.querySelector('#scene-chip').textContent=chips[step];
-    actor.dataset.pose=poses[step];lastStep=step;
+    showStep(step);
   }
   actor.style.setProperty('--gait',Math.sin(scrollY/34)*15+'deg');
   actor.style.setProperty('--turn',Math.sin(progress*Math.PI*3)*8+'deg');
@@ -38,7 +50,7 @@ function configure(){
   motionButton.setAttribute('aria-pressed',String(!moving));
   motionButton.disabled=motionQuery.matches;
   motionButton.title=motionQuery.matches?'Movimento reduzido está ativo no seu sistema.':'Controlar a animação da Lexi';
-  lastStep=-1;
+  showStep(Math.max(0,lastStep));
   if(!moving){panels.forEach(panel=>panel.hidden=false);actor.style.translate='none';}
   schedule();
 }
