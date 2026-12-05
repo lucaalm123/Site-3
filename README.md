@@ -1,10 +1,32 @@
 # Vértice · demo BLIS II
 
+## Revisão em lote e Lexi animada
+
+Abra `/batch` pela navegação do caso Nimbo. A Lexi usa PNG transparente derivado do gato autoral em JPEG: deslocamento horizontal breve, sombra discreta e alternativa instantânea com movimento reduzido. O JPEG original foi preservado.
+
+1. Baixe `/batch-fixtures.zip`, extraia e selecione os cinco PDF/DOCX; ou use **Usar cinco arquivos fictícios**, que envia os mesmos arquivos pelo upload real.
+2. Inicie a revisão. Nimbo: **60 dias** versus padrão **30 dias**; Aurora: conforme; Sol: exceção vigente e aprovada; Delta: fontes conflitantes; quinto PDF: ilegível. Falha parcial não apaga os demais resultados.
+3. Filtre divergências e abra retenção do Nimbo. Citações abrem trechos conferidos na versão/hash: PDF usa página; DOCX usa parágrafo. **Contract Studio** mostra o texto extraído.
+4. Registre responsável, justificativa e decisão. Recarregue: ela permanece na célula e na **Decision Memory**. Exceções exigem trecho literal, escopo exato, vigência e aprovação humana declarada.
+5. Atualize o padrão **30 → 20 dias** ou revogue a fonte fictícia. Só células dependentes são sinalizadas. Reprocessar preserva a análise e a decisão de células revisadas, oferecendo uma nova conclusão para conferência explícita.
+6. Exporte CSV com documento, versão, pergunta, análise, revisão, fontes e execução. Crie perguntas por tipo e termo literal: o modelo é versionado e versões anteriores continuam selecionáveis.
+
+### Limites do lote
+
+- **Extração e comparação determinísticas, sem LLM**; não são apresentadas como IA. A Lexi consulta retenção por regras estruturadas e aponta as células usadas.
+- PDF precisa de camada de texto; DOCX usa parágrafos. Sem OCR, macros, relacionamentos externos ou layout reconstruído. Limites: dez arquivos, 5 MB cada. Parser PDF isolado com limites de memória/CPU/tempo; expansão DOCX limitada.
+- Fixtures seguem esquema explícito (`Contrato`, `Versao`, `Tipo`, `Unidade`, `Jurisdicao`, campos de cláusulas). Não é extração semântica geral. Sem trecho, padrão vigente ou fontes coerentes, resposta vazia e estado específico.
+- Context Atoms, autoridade, permissões e fontes institucionais são **simulados**. Sessões isoladas, sem SSO; revisores são declarados, não autenticados. Somente dados fictícios.
+- SQLite em `VERTICE_STATE_DIR/batch.sqlite3`; `localStorage` guarda o identificador do lote. Exceções são reaplicadas em revisões futuras deste mesmo espaço, somente no escopo aprovado. Sem colaboração simultânea, mailbox, Linkana, assinatura ou notificações reais.
+- Referência funcional: [Tabular Review da Legora](https://legora.com/product/tabular-review), sem reutilizar identidade ou assets. Fixtures regeneráveis: `python scripts/make_batch_fixtures.py`.
+
+`python -m unittest discover -s tests -v` cobre falha parcial, citação ausente, fonte revogada, exceção fora do escopo, reanálise de célula revisada, CSV e modelos versionados.
+
 Demo jurídica sintética: reavalia o NIM-047 quando a aprovação formal muda de v3 para v2, preservando fontes e snapshots. Não assina, aprova ou envia notificações.
 
 ## Rodar
 
-Requisitos: Linux x86_64, Python 3.10+, curl, compilador C/C++, 4 GB de RAM e 3 GB livres. Sem chave ou serviço pago. Servidor/testes determinísticos usam biblioteca padrão do Python; a explicação real roda localmente em CPU com **Qwen2.5-1.5B-Instruct Q5_K_M**, via llama.cpp. O setup compila o pacote nativo e verifica SHA-256 do modelo (~1,2 GiB):
+Requisitos: Linux x86_64, Python 3.10+, curl, compilador C/C++, 6 GB de RAM e 6 GB livres. Sem chave ou serviço pago. O lote usa pypdf para PDF; DOCX e testes usam a biblioteca padrão do Python; a explicação real roda localmente em CPU com **Qwen2.5-3B-Instruct Q5_K_M**, via llama.cpp. O setup compila o pacote nativo e verifica SHA-256 do modelo (~2,3 GiB):
 
 ```sh
 bash scripts/setup.sh
@@ -49,3 +71,6 @@ DTAL, Flint e COGNICA são **inspirações**, não integrações ontológicas/SA
 Servidor em `0.0.0.0:$PORT`, sem modo dev/build. Devin App é autenticado pela organização e **não equivale a acesso público da banca**; para banca externa use pacote/vídeo ou hospede este servidor em infraestrutura pública apropriada. O App depende da sessão não ser arquivada/encerrada. Sem service worker ou promessa offline.
 
 Libre Caslon Display + DM Sans locais sob licenças OFL em `public/fonts`. Tokens no CSS; base 16px e metadados/controles compactos. Teclado, foco de modais, 390px, desktop e reduced motion são alvos da prova de interface. Resultados observados de interface são registrados em gravação após execução. A guia usa uma ação por etapa, evidência próxima da orientação e mensagens explícitas de estado. As referências de UX/ROI orientam testes futuros de sucesso da tarefa, tempo e retrabalho; seus percentuais não são resultados do Vértice.
+### Explicação segura da IA
+
+No caso Nimbo, o modelo real extrai ID, versão vigente, decisões formais e razão estruturada a partir do contexto recuperado. Esses fatos e as citações são conferidos contra as fontes e o motor. A redação final é determinística a partir dos fatos validados, sem prosa livre não verificada que possa inverter versões. `model_audit.model_output` mostra a resposta efetivamente produzida pelo modelo. Se a extração falha, o modo é `deterministic_fallback`, não IA.

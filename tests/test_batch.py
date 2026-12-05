@@ -1,0 +1,92 @@
+import base64
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import batch
+
+FIXTURES=Path(__file__).resolve().parents[1]/'public/demo-files'
+
+
+class BatchTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.patcher=patch.object(batch,'DB',Path(self.temp.name)/'test.sqlite3');self.patcher.start()
+        self.sid='a'*32
+    def tearDown(self):
+        self.patcher.stop();self.temp.cleanup()
+    def upload(self,pattern='NIM*.pdf'):
+        for path in FIXTURES.glob(pattern):batch.mutate(self.sid,'upload',{'name':path.name,'content_b64':base64.b64encode(path.read_bytes()).decode()})
+        return batch.get_state(self.sid)
+    def process(self):
+        for d in batch.get_state(self.sid)['documents']:batch.mutate(self.sid,'process',{'document_id':d['id']})
+        return batch.get_state(self.sid)
+    def nimbo(self):
+        self.upload();s=self.process();return s['documents'][0]
+    def review(self,d,**kwargs):
+        return batch.mutate(self.sid,'review',{'document_id':d['id'],'key':'retention','decision':'confirm','reviewer':'Ana / Jurídico','justification':'Conferi as cláusulas e a versão da política.',**kwargs})
+
+    def test_real_pdf_docx_upload_partial_failure_and_five_outcomes(self):
+        self.upload('*');s=self.process();docs={d['contract_id']:d for d in s['documents']}
+        self.assertEqual(len(docs),5)
+        for cid,status in [('NIM-047','Divergência'),('AUR-012','Conforme'),('SOL-031','Conforme · exceção'),('DEL-022','Fontes conflitantes')]:self.assertEqual(docs[cid]['cells']['retention']['analysis']['status'],status)
+        self.assertEqual(docs['NIM-047']['cells']['retention']['analysis']['answer'],'60 dias')
+        self.assertEqual(docs['NIM-047']['cells']['retention']['analysis']['expected'],'30 dias')
+        self.assertEqual(len([d for d in docs.values() if d['error']]),1)
+        self.assertNotIn('raw_b64',s['documents'][0])
+        self.assertEqual(batch.get_state('b'*32)['documents'],[])
+
+    def test_literal_citation_rejects_missing_quote_in_pointed_version(self):
+        d=self.nimbo();a=d['cells']['retention']['analysis']
+        cited=batch.citation(self.sid,d['id'],'retention',d['id'],a['run_id'])
+        self.assertIn('60 dias',cited['highlight'])
+        with batch.transaction(self.sid) as s:
+            next(x for x in s['documents'] if x['id']==d['id'])['segments']=[]
+        with self.assertRaises(ValueError):batch.citation(self.sid,d['id'],'retention',d['id'],a['run_id'])
+
+    def test_revoked_source_yields_empty_answer_and_precise_state(self):
+        d=self.nimbo();batch.mutate(self.sid,'source',{'action':'revoke'});s=batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})
+        a=s['documents'][0]['cells']['retention']['analysis'];self.assertEqual(a['answer'],'');self.assertEqual(a['status'],'Sem padrão aplicável')
+
+    def test_out_of_scope_or_expired_exception_never_applied(self):
+        d=self.nimbo();s=batch.get_state(self.sid);ex=copy.deepcopy(s['exceptions'][0]);ex['value']=60
+        self.assertFalse(batch.applicable_exception(ex,d,'retention',60))
+        ex['scope']['contract_id']='NIM-047';self.assertTrue(batch.applicable_exception(ex,d,'retention',60))
+        ex['scope']['unit']='financeiro';self.assertFalse(batch.applicable_exception(ex,d,'retention',60))
+        ex['scope']['unit']='juridico';ex['valid_until']='2026-12-05';self.assertFalse(batch.applicable_exception(ex,d,'retention',60))
+
+    def test_review_survives_reload_and_reanalysis_does_not_overwrite(self):
+        d=self.nimbo();old=d['cells']['retention']['analysis'];self.review(d)
+        before=batch.get_state(self.sid)['documents'][0]['cells']['amount']['analysis']
+        batch.mutate(self.sid,'source',{'action':'update'})
+        flagged=batch.get_state(self.sid)['documents'][0]['cells'];self.assertTrue(flagged['retention']['context_updated']);self.assertFalse(flagged['amount']['context_updated'])
+        s=batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'});c=s['documents'][0]['cells']['retention']
+        self.assertEqual(c['analysis'],old);self.assertEqual(c['review']['status'],'Confirmado');self.assertEqual(c['candidate']['expected'],'20 dias')
+        self.assertEqual(s['documents'][0]['cells']['amount']['analysis'],before)
+        with self.assertRaises(ValueError):self.review(d)
+        s=self.review(d,accept_candidate=True);self.assertEqual(len(s['decisions']),2);self.assertIsNone(s['documents'][0]['cells']['retention']['candidate'])
+        self.assertEqual(batch.get_state(self.sid)['decisions'][-1]['scope']['contract_id'],'NIM-047')
+
+    def test_approved_exception_is_persisted_with_scope_evidence_and_validity(self):
+        d=self.nimbo();quote=d['cells']['retention']['analysis']['minuta']['text']
+        with self.assertRaises(ValueError):self.review(d,decision='exception',approved=False)
+        s=self.review(d,decision='exception',approved=True,evidence=quote,valid_from='2026-12-05',valid_until='2027-01-01')
+        self.assertEqual(s['exceptions'][-1]['scope']['contract_id'],'NIM-047')
+        s=batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})
+        self.assertEqual(s['documents'][0]['cells']['retention']['candidate']['status'],'Conforme · exceção')
+        self.assertEqual(batch.get_state(self.sid)['exceptions'][-1]['evidence'],quote)
+        future={**d,'version':'v4'}
+        self.assertEqual(batch.analyse_cell(s,future,batch.QUESTIONS[2])['status'],'Conforme · exceção')
+
+    def test_templates_are_versioned_and_missing_citation_stays_blank(self):
+        d=self.nimbo();s=batch.mutate(self.sid,'template',{'name':'Revisão institucional','question':'Prazo de pagamento','anchor':'Prazo de pagamento','type':'prazo','template_id':'BASE'})
+        self.assertEqual([t['version'] for t in s['templates']],[1,2])
+        s=batch.mutate(self.sid,'process',{'document_id':d['id']});q=batch.active_template(s)['questions'][-1];a=s['documents'][0]['cells'][q['key']]['analysis'];self.assertEqual(a['answer'],'');self.assertEqual(a['status'],'Não localizado na minuta')
+        s=batch.mutate(self.sid,'select_template',{'template_id':'BASE','version':1});self.assertEqual(len(batch.active_template(s)['questions']),7)
+
+    def test_export_is_traceable_and_formula_safe(self):
+        d=self.nimbo();s=batch.get_state(self.sid);s['documents'][0]['name']='=HYPERLINK("bad")'
+        csv=batch.export_csv(s).decode();self.assertIn("'=HYPERLINK",csv);self.assertIn('ATOM-RETENTION v1',csv);self.assertIn('60 dias',csv);self.assertIn('Pendente',csv)
+
+if __name__=='__main__':unittest.main()

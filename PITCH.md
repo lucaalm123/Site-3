@@ -36,3 +36,7 @@ Expanda o Inspector: MSG-018 diz aprovado e é mais recente, mas fica fora por n
 ## Backup
 
 O vídeo de teste real será a alternativa se a rede falhar. Deixe o PDF do deck e a prova JSON baixados. Se precisar regravar: 1366×768, cenário reiniciado, abra A e as duas fontes, simule B, mostre diferenças, Inspector e reentrega. Não narre uma execução de fallback como IA real.
+
+## Alternativa com revisão em lote
+
+Para mostrar o novo fluxo sem estourar quatro minutos, use as duas rodadas observadas do deck como prova e troque a parte ao vivo pelo lote: carregue os cinco arquivos fictícios, filtre divergências e abra retenção do Nimbo (60 versus 30 dias). Mostre que a confirmação humana permanece registrada após recarregar e que atualizar a fonte sinaliza apenas dependências. O lote é determinístico; não o apresente como inferência de LLM. A IA real do caso Nimbo extrai fatos estruturados, validados antes da redação segura.

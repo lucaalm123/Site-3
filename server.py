@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from context import get_context
 from model import explain
+import batch
 
 ROOT = Path(__file__).parent
 STATE_DIR = Path(os.environ.get('VERTICE_STATE_DIR', str(Path.home() / '.local/state/vertice')))
@@ -22,11 +23,12 @@ STATE_DIR.mkdir(parents=True, exist_ok=True)
 DB = STATE_DIR / 'history.sqlite3'
 LOCK = threading.RLock()
 EXECUTION_SLOTS = threading.BoundedSemaphore(2)
+BATCH_SLOTS = threading.BoundedSemaphore(2)
 RATE_LOCK = threading.Lock()
 ACTION_TIMES = OrderedDict()
 
 
-def admit_action(session_id):
+def admit_action(session_id, limit=20):
     with RATE_LOCK:
         now = time.monotonic()
         times = ACTION_TIMES.setdefault(session_id, deque())
@@ -35,7 +37,7 @@ def admit_action(session_id):
             ACTION_TIMES.popitem(last=False)
         while times and times[0] < now - 60:
             times.popleft()
-        if len(times) >= 20:
+        if len(times) >= limit:
             return False
         times.append(now)
         return True
@@ -113,6 +115,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if url.path == '/api/health':
                 return self.send(200,{'ok':True, 'synthetic':True})
+            if url.path == '/api/batch/state':
+                return self.send(200,batch.get_state(query.get('session_id','')))
+            if url.path == '/api/batch/citation':
+                return self.send(200,batch.citation(query.get('session_id',''),query.get('document_id'),query.get('key'),query.get('source_id'),query.get('run_id')))
+            if url.path == '/api/batch/export':
+                return self.send(200,batch.export_csv(batch.get_state(query.get('session_id',''))),'text/csv; charset=utf-8')
             if url.path == '/api/history':
                 return self.send(200,history(query.get('session_id','')))
             if url.path in ('/api/context','/api/source'):
@@ -128,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
                     source = next((s for s in sources if s['evidence_id']==query.get('evidence_id')), None)
                     return self.send(200,source) if source else self.send(404,{'error':'Fonte introuvável'})
                 return self.send(200,context)
-            name = 'index.html' if url.path == '/' else 'pitch.html' if url.path == '/pitch' else url.path.lstrip('/')
+            name = {'/':'index.html','/pitch':'pitch.html','/batch':'batch.html','/studio':'studio.html'}.get(url.path,url.path.lstrip('/'))
             file = (ROOT/'public'/name).resolve()
             if not file.is_relative_to((ROOT/'public').resolve()) or not file.is_file():
                 return self.send(404,{'error':'Página não encontrada'})
@@ -142,11 +150,23 @@ class Handler(BaseHTTPRequestHandler):
             if not raw_length.isdecimal() or self.headers.get('Transfer-Encoding'):
                 return self.send(400,{'error':'Comprimento de corpo inválido'})
             length = int(raw_length)
-            if length > 4096:
+            if length > (7*1024*1024 if self.path == '/api/batch/upload' else 16384 if self.path.startswith('/api/batch/') else 4096):
                 return self.send(413,{'error':'Pedido muito grande'})
             data = json.loads(self.rfile.read(length) or '{}')
             if not isinstance(data,dict):
                 raise ValueError('O corpo deve ser um objeto JSON')
+            if self.path.startswith('/api/batch/'):
+                sid=data.get('session_id','')
+                if not isinstance(sid,str) or not re_session(sid):
+                    raise ValueError('Sessão do lote inválida')
+                if not admit_action(sid+':batch',120):
+                    return self.send(429,{'error':'Limite temporário desta sessão de lote'})
+                if not BATCH_SLOTS.acquire(blocking=False):
+                    return self.send(429,{'error':'Extração ocupada. Tente novamente em instantes.'})
+                try:
+                    return self.send(200,batch.mutate(sid,self.path.rsplit('/',1)[1],data))
+                finally:
+                    BATCH_SLOTS.release()
             if self.path == '/api/reset':
                 # A reset forks a new demonstration, preserving the previous audit.
                 return self.send(200,{'session_id':uuid.uuid4().hex,'runs':[],'events':[]})

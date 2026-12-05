@@ -6,7 +6,7 @@ let current = null;
 let busy = false;
 let lastSourceFocus = null;
 const labels = { A: 'Rodada A', B: 'Rodada B', different_id: 'ID diferente', message_only: 'Sem versão', conflict: 'Conflito', ai_failure: 'Falha da IA' };
-const modes = { real_model: 'IA local real · validada', deterministic_fallback: 'IA indisponível · fallback determinístico' };
+const modes = { real_model: 'IA local real · fatos validados', deterministic_fallback: 'IA indisponível · fallback determinístico' };
 const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const time = (value) => new Date(value).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', hour12: false });
 function status(message, error = false) { $('#status').textContent = message; $('#status').classList.toggle('error', error); }
@@ -85,6 +85,7 @@ function render() {
   $('#email-open').dataset.source = originalEmail ? 'EML-071' : 'MSG-018';
   $('#model-badge').textContent = modes[current.execution_mode];
   $('#lexi-step').textContent = divergent ? 'LEXI / 2. CONFIRA O QUE MUDOU' : applicable ? 'LEXI / 1. CONFIRA A APROVAÇÃO' : 'LEXI / REVISÃO HUMANA NECESSÁRIA';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.lexi-guide img').animate([{transform:'translateX(-16px)'},{transform:'translateX(0)'}],{duration:650,easing:'ease-out'});
   $('#lexi-source').dataset.source = current.scenario === 'conflict' ? 'EML-072' : originalEmail ? 'EML-071' : 'MSG-018';
   $('#lexi-source').textContent = divergent ? 'Ver v2 no e-mail ↗' : current.scenario === 'conflict' ? 'Conferir a suspensão ↗' : originalEmail ? 'Conferir o e-mail ↗' : 'Ver por que não basta ↗';
   $('#lexi-source').disabled = false;
@@ -93,13 +94,13 @@ function render() {
   $('#retrieved').innerHTML = context.sources.map((source) => `<li><button class="inline-source" data-source="${escapeHTML(source.evidence_id)}">${escapeHTML(source.evidence_id)}</button> · ${escapeHTML(source.locator)}</li>`).join('');
   $('#excluded').innerHTML = context.excluded_evidence.map((source) => `<div><button class="inline-source" data-source="${escapeHTML(source.evidence_id)}">${escapeHTML(source.evidence_id)}</button><p>${escapeHTML(source.reason)}</p></div>`).join('') || '<p>Nenhum item excluído.</p>';
   $('#gaps').textContent = context.gaps_or_conflicts.join(' ') || 'Nenhuma lacuna ou conflito detectado no recorte sintético.';
-  $('#context-json').textContent = JSON.stringify(current.model_audit.request_context, null, 2);
+  $('#context-json').textContent = JSON.stringify({contexto_enviado:current.model_audit.request_context,saida_estruturada_do_modelo:current.model_audit.model_output||null,redacao:current.model_audit.explanation_rendering||'fallback'}, null, 2);
   $('#model-audit').textContent = `${modes[current.execution_mode]} · ${current.model_audit.model}\nContexto SHA-256: ${current.model_audit.context_sha256}\nConsumo confirmado: ${current.model_audit.context_consumed ? 'sim' : 'não'} · ${current.run_id}`;
   const existingExplanation = $('#ai-explanation');
   if (existingExplanation) existingExplanation.remove();
   const ai = document.createElement('div');
   ai.id = 'ai-explanation';
-  ai.innerHTML = `<h3>${current.execution_mode === 'real_model' ? 'Explicação produzida pelo modelo' : 'Explicação do fallback determinístico'}</h3><p>${escapeHTML(current.explanation)}</p><p class="muted">Citações validadas: ${current.evidence_ids.map(escapeHTML).join(', ')}${current.ai_error ? ' · Motivo: ' + escapeHTML(current.ai_error) : ''}</p>`;
+  ai.innerHTML = `<h3>${current.execution_mode === 'real_model' ? 'Fatos da IA · redação verificada' : 'Explicação do fallback determinístico'}</h3><p>${escapeHTML(current.explanation)}</p><p class="muted">${current.execution_mode==='real_model'?'A IA extrai os fatos; o texto é composto por template após conferência contra as fontes. ':''}Citações validadas: ${current.evidence_ids.map(escapeHTML).join(', ')}${current.ai_error ? ' · Motivo: ' + escapeHTML(current.ai_error) : ''}</p>`;
   $('#model-audit').before(ai);
   $('#timeline').innerHTML = data.events.map((event) => `<li><span class="mono">${escapeHTML(time(event.at))} · ${escapeHTML(event.run_id || event.event_id || '')}</span>${escapeHTML(event.label)}</li>`).join('');
   $('#run-count').textContent = `${data.runs.length} RODADA${data.runs.length === 1 ? '' : 'S'}`;

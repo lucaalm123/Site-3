@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 import context
 import server
-from model import prepare_model_context, validate_grounding
+from model import prepare_model_context, validate_grounding, render_validated_facts
 
 
 class ContextTests(unittest.TestCase):
@@ -76,10 +76,23 @@ class ContextTests(unittest.TestCase):
             validate_grounding('NIM-047 v3: SYS-047, EML-071 e EML-072. A v3 não foi aprovada.', snapshot)
         validate_grounding('NIM-047 v3: SYS-047 vigente; EML-071 aprova e EML-072 suspende. As duas decisões exigem revisão humana.', snapshot)
 
-    def test_explanation_requires_actual_source_ids_and_versions(self):
+    def test_model_structured_facts_cannot_invert_source_versions(self):
+        snapshot=context.get_context(scenario='B')
+        facts=prepare_model_context(snapshot)['resolved_facts']
+        value={'contract_id':'NIM-047','system_version':'v3','formal_decisions':facts['formal_decisions'],'reason_code':'version_mismatch'}
+        text=render_validated_facts(value,snapshot)
+        self.assertIn('SYS-047 indica v3; EML-071 aprova v2',text)
+        with self.assertRaises(ValueError):render_validated_facts({**value,'system_version':'v2'},snapshot)
+        with self.assertRaises(ValueError):render_validated_facts({**value,'reason_code':'same_version'},snapshot)
+
+    def test_explanation_preserves_versions_and_does_not_invert_their_sources(self):
         with self.assertRaises(ValueError):
             validate_grounding('O contrato está vigente e foi aprovado.', context.get_context(scenario='B'))
         validate_grounding('NIM-047: SYS-047 indica v3, mas EML-071 aprova v2. Solicitar aprovação atual para revisão humana.', context.get_context(scenario='B'))
+        with self.assertRaises(ValueError):
+            validate_grounding('A v3 foi aprovada; o sistema aponta para a versão v2 como vigente.',context.get_context(scenario='B'))
+        with self.assertRaises(ValueError):
+            validate_grounding('Sistema v3, e-mail v2. Existem conflitos formais.',context.get_context(scenario='B'))
 
 
 class EventTests(unittest.TestCase):
