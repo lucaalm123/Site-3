@@ -24,7 +24,7 @@ async function newSession() {
 }
 function setBusy(value) {
   busy = value;
-  document.querySelectorAll('#open-case,#simulate,#run-scenario,#reset,#replay,#next-action-button').forEach((el) => { el.disabled = value; });
+  document.querySelectorAll('#open-case,#simulate,#run-scenario,#reset,#replay,#next-action-button,#lexi-source').forEach((el) => { el.disabled = value; });
   $('#recommendation').classList.toggle('busy', value);
   $('#case').setAttribute('aria-busy', String(value));
 }
@@ -84,6 +84,10 @@ function render() {
   $('#email-locator').textContent = originalEmail ? 'EML-071 / corpo §1' : 'MSG-018 / corpo §1';
   $('#email-open').dataset.source = originalEmail ? 'EML-071' : 'MSG-018';
   $('#model-badge').textContent = modes[current.execution_mode];
+  $('#lexi-step').textContent = divergent ? 'LEXI / 2. CONFIRA O QUE MUDOU' : applicable ? 'LEXI / 1. CONFIRA A APROVAÇÃO' : 'LEXI / REVISÃO HUMANA NECESSÁRIA';
+  $('#lexi-source').dataset.source = current.scenario === 'conflict' ? 'EML-072' : originalEmail ? 'EML-071' : 'MSG-018';
+  $('#lexi-source').textContent = divergent ? 'Ver v2 no e-mail ↗' : current.scenario === 'conflict' ? 'Conferir a suspensão ↗' : originalEmail ? 'Conferir o e-mail ↗' : 'Ver por que não basta ↗';
+  $('#lexi-source').disabled = false;
   $('#lexi-message').textContent = divergent ? 'Olhe os destaques: v3 na minuta, v2 no e-mail. Precisamos da aprovação da versão atual — a mensagem genérica não basta.' : applicable ? 'Encontrei o vínculo: mesmo contrato, mesma versão, papel autorizado. Agora, a conferência final é com você.' : current.scenario === 'conflict' ? 'Duas fontes formais se contradizem. Não escolha a mais conveniente: leve ambas à revisão humana.' : 'Falta uma aprovação formal vinculada ao NIM-047 v3. Um nome parecido ou um “aprovado” não substitui essa evidência.';
   if (current.execution_mode !== 'real_model') $('#lexi-message').textContent += ' A IA está indisponível; este resultado veio do motor de regras.';
   $('#retrieved').innerHTML = context.sources.map((source) => `<li><button class="inline-source" data-source="${escapeHTML(source.evidence_id)}">${escapeHTML(source.evidence_id)}</button> · ${escapeHTML(source.locator)}</li>`).join('');

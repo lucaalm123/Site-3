@@ -42,10 +42,10 @@ O segundo comando faz inferência real e grava resultado **após executar**, em 
 
 Hashes, uso de tokens, contexto consumido, esperado/observado e run_id ficam nos JSONs e Inspector. `execution_mode=real_model` só após retorno e validação. Fallback nunca é rotulado IA real. A recomendação é vinculada à verificação; a explicação exige revisão humana, sem garantia semântica total.
 
-DTAL, Flint e COGNICA são **inspirações**, não integrações ontológicas/SAT-Graph. Sem crawler, aprendizado autônomo, caixa de e-mail real, avisos ou assinatura. Evento simulado. Sem métricas medidas de produtividade/precisão. **Lexi é um sprite provisório autoral isolado em `public/lexi.svg`**, substituível pelo autorizado original, ausente dos materiais. Assets de Design 2027 não foram copiados.
+DTAL, Flint e COGNICA são **inspirações**, não integrações ontológicas/SAT-Graph. Sem crawler, aprendizado autônomo, caixa de e-mail real, avisos ou assinatura. Evento simulado. Sem métricas medidas de produtividade/precisão. **Lexi é um gato-guia autoral em JPEG (`public/lexi.jpg`)**, conforme a nova direção visual enviada por Luck. A imagem não copia a mascote de referência; os botões da guia abrem a evidência relevante sem cobrir a leitura. Assets de Design 2027 não foram copiados.
 
 ## Publicação e acessibilidade
 
 Servidor em `0.0.0.0:$PORT`, sem modo dev/build. Devin App é autenticado pela organização e **não equivale a acesso público da banca**; para banca externa use pacote/vídeo ou hospede este servidor em infraestrutura pública apropriada. O App depende da sessão não ser arquivada/encerrada. Sem service worker ou promessa offline.
 
-Libre Caslon Display + DM Sans locais sob licenças OFL em `public/fonts`. Tokens no CSS; base 16px e metadados/controles compactos. Teclado, foco de modais, 390px, desktop e reduced motion são alvos da prova de interface. Resultados observados de interface serão entregues após execução, nunca presumidos neste README.
+Libre Caslon Display + DM Sans locais sob licenças OFL em `public/fonts`. Tokens no CSS; base 16px e metadados/controles compactos. Teclado, foco de modais, 390px, desktop e reduced motion são alvos da prova de interface. Resultados observados de interface são registrados em gravação após execução. A guia usa uma ação por etapa, evidência próxima da orientação e mensagens explícitas de estado. As referências de UX/ROI orientam testes futuros de sucesso da tarefa, tempo e retrabalho; seus percentuais não são resultados do Vértice.
