@@ -7,8 +7,9 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from http.cookies import SimpleCookie, CookieError
 from pathlib import Path
 from documents import extract_document, MAX_FILE
@@ -24,6 +25,8 @@ def connect():
     STATE_DIR.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(DB,timeout=30)
     db.execute('CREATE TABLE IF NOT EXISTS workspaces(id TEXT PRIMARY KEY,key_hash TEXT UNIQUE NOT NULL,payload TEXT NOT NULL)')
+    db.execute('CREATE TABLE IF NOT EXISTS registrations(source TEXT NOT NULL,created REAL NOT NULL)')
+    db.execute('CREATE INDEX IF NOT EXISTS registration_source ON registrations(source,created)')
     os.chmod(DB,0o600)
     return db
 
@@ -52,6 +55,11 @@ def public(state):
 def state_response(state):
     feed=jurisprudence.snapshot()
     return {**public(state),'monitor':feed,'matches':jurisprudence.matches(state,feed) if state['settings']['monitor_enabled'] else []}
+
+def prune_empty(db):
+    # Only unused drafts expire. Uploaded files, reviews and custom settings stay.
+    cutoff=(datetime.now(timezone.utc)-timedelta(hours=24)).isoformat()
+    db.execute("DELETE FROM workspaces WHERE json_extract(payload,'$.created_at') < ? AND json_array_length(payload,'$.documents')=0 AND json_extract(payload,'$.reviews')='{}' AND json_extract(payload,'$.settings.monitor_enabled')=1 AND json_extract(payload,'$.settings.ai_enabled')=1 AND json_array_length(payload,'$.settings.watch_terms')=0",(cutoff,))
 
 def extract(name,raw):
     if not 0<len(raw)<=MAX_FILE:raise ValueError('Arquivo vazio ou maior que 5 MB.')
@@ -93,7 +101,15 @@ def post(handler,path,data):
         token=secrets.token_hex(24)
         state={'company':company.strip(),'created_at':now(),'documents':[],'settings':{'monitor_enabled':True,'ai_enabled':True,'watch_terms':[]},'reviews':{}}
         with LOCK,connect() as db:
-            if db.execute('SELECT COUNT(*) FROM workspaces').fetchone()[0]>=1000:return handler.send(429,{'error':'Limite de workspaces desta versão atingido.'})
+            # CloudFront appends the actual viewer IP; the origin accepts only
+            # CloudFront traffic. Store its digest, not the raw address.
+            peer=(handler.headers.get('X-Forwarded-For','').split(',')[-1].strip() or handler.client_address[0])[:100]
+            source=hashlib.sha256(peer.encode()).hexdigest()
+            timestamp=time.time()
+            db.execute('DELETE FROM registrations WHERE created<?',(timestamp-3600,))
+            if db.execute('SELECT COUNT(*) FROM registrations WHERE source=?',(source,)).fetchone()[0]>=6:return handler.send(429,{'error':'Limite de seis criações por hora nesta origem. Aguarde antes de criar outro workspace.'})
+            prune_empty(db)
+            db.execute('INSERT INTO registrations VALUES (?,?)',(source,timestamp))
             db.execute('INSERT INTO workspaces VALUES (?,?,?)',(uuid.uuid4().hex,hashlib.sha256(token.encode()).hexdigest(),json.dumps(state,ensure_ascii=False)))
         return handler.send(201,{'company':state['company'],'access_key':token},headers=cookie(handler,token))
     if path=='/api/workspace/login':

@@ -99,6 +99,23 @@ class WorkspaceHTTPTests(unittest.TestCase):
         self.assertEqual(self.request('upload',payload,cookie)[0],400)
         self.assertEqual(len(self.request('state',cookie=cookie)[1]['documents']),1)
 
+    def test_anonymous_signups_cannot_permanently_consume_global_slots(self):
+        payload=json.dumps({'company':'Fixture','created_at':workspace.now(),'documents':[],'reviews':{},'settings':{'monitor_enabled':True,'ai_enabled':True,'watch_terms':[]}})
+        with workspace.connect() as db:db.executemany('INSERT INTO workspaces VALUES (?,?,?)',[(str(i),'fixture-'+str(i),payload) for i in range(1000)])
+        for _ in range(6):self.assertEqual(self.request('create',{'company':'Fictícia'})[0],201)
+        self.assertEqual(self.request('create',{'company':'Excesso'})[0],429)
+
+    def test_only_unused_empty_drafts_expire(self):
+        state={'company':'Rascunho','created_at':'2000-01-01T00:00:00+00:00','documents':[],'reviews':{},'settings':{'monitor_enabled':True,'ai_enabled':True,'watch_terms':[]}}
+        with workspace.connect() as db:
+            db.execute('INSERT INTO workspaces VALUES (?,?,?)',('empty','empty',json.dumps(state)))
+            with_file={**state,'documents':[{'id':'file'}]}
+            db.execute('INSERT INTO workspaces VALUES (?,?,?)',('files','files',json.dumps(with_file)))
+            with_settings={**state,'settings':{**state['settings'],'watch_terms':['locação']}}
+            db.execute('INSERT INTO workspaces VALUES (?,?,?)',('settings','settings',json.dumps(with_settings)))
+            workspace.prune_empty(db)
+            self.assertEqual({r[0] for r in db.execute('SELECT id FROM workspaces')},{'files','settings'})
+
 
 class CourtEvidenceTests(unittest.TestCase):
     def source(self):return {'key':'test','title':'Terceira Turma','resource_url':'https://dadosabertos.web.stj.jus.br/example.json','url':'https://dadosabertos.web.stj.jus.br/group/jurisprudencia','available_at':'2026-11-13','license':'Fixture de teste'}
