@@ -1,0 +1,139 @@
+"""Vértice demo server. No external writes, credentials, signature or notification APIs."""
+import hashlib
+import json
+import mimetypes
+import os
+import sqlite3
+import threading
+import uuid
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+from context import get_context
+from model import explain
+
+ROOT = Path(__file__).parent
+STATE_DIR = Path(os.environ.get('VERTICE_STATE_DIR', str(Path.home() / '.local/state/vertice')))
+STATE_DIR.mkdir(parents=True, exist_ok=True)
+DB = STATE_DIR / 'history.sqlite3'
+LOCK = threading.RLock()
+
+
+def connection():
+    db = sqlite3.connect(DB, timeout=60)
+    db.row_factory = sqlite3.Row
+    db.execute('CREATE TABLE IF NOT EXISTS runs (run_id TEXT PRIMARY KEY, session_id TEXT, event_key TEXT, payload TEXT, UNIQUE(session_id,event_key))')
+    db.execute('CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, session_id TEXT, payload TEXT)')
+    return db
+
+
+def history(session_id):
+    with connection() as db:
+        runs = [json.loads(r['payload']) for r in db.execute('SELECT payload FROM runs WHERE session_id=? ORDER BY rowid', (session_id,))]
+        events = [json.loads(r['payload']) for r in db.execute('SELECT payload FROM events WHERE session_id=? ORDER BY id', (session_id,))]
+    return {'session_id':session_id, 'runs':runs, 'events':events}
+
+
+def execute(session_id, scenario='A', replay=False):
+    with LOCK:
+        prior = history(session_id)
+        if replay:
+            if not prior['runs']:
+                raise ValueError('Execute uma rodada antes de reenviar o evento')
+            scenario = prior['runs'][-1]['scenario']
+        # Stable event identity; same normalized revision cannot produce another run.
+        event_key = hashlib.sha256(json.dumps({'contract_id':'NIM-047','scenario':scenario,'source_revision':'2' if scenario == 'B' else '1'},sort_keys=True).encode()).hexdigest()
+        now = datetime.now(timezone.utc).isoformat()
+        with connection() as db:
+            existing = db.execute('SELECT payload FROM runs WHERE session_id=? AND event_key=?', (session_id,event_key)).fetchone()
+            if existing:
+                db.execute('INSERT INTO events(session_id,payload) VALUES (?,?)', (session_id,json.dumps({'at':now,'type':'duplicate_ignored','label':'Reentrega idêntica ignorada · nenhuma rodada duplicada','event_id':event_key[:12]})))
+                db.commit()
+                return {**history(session_id), 'duplicate':True, 'run':json.loads(existing['payload'])}
+        run_id = 'RUN-' + uuid.uuid4().hex[:10].upper()
+        context = get_context(snapshot_id=run_id, scenario=scenario)
+        result = explain(context, fail=scenario == 'ai_failure')
+        run = {'run_id':run_id, 'scenario':scenario, 'executed_at':now, 'contract_id':'NIM-047', 'version':context['version'], 'state':context['verification']['state'],
+               'as_of':context['as_of'], 'expected':context['verification']['recommendation'], 'observed':result['recommendation'],
+               'context':context, 'excluded_evidence':context['excluded_evidence'], 'gaps_or_conflicts':context['gaps_or_conflicts'], 'next_action':context['next_action'], **result}
+        event_type = 'source_updated' if scenario == 'B' else 'scenario_executed'
+        events = [
+            {'at':now,'type':event_type,'label':'EML-071 revisado: v3 → v2. Contrato afetado NIM-047 reaberto.' if scenario == 'B' else 'Fontes sintéticas capturadas · identidade e origem preservadas','event_id':event_key[:12]},
+            {'at':now,'type':'context_retrieved','label':'Contexto selecionado → POL-ASS-01 v1 → verificação por ID, versão e autoridade','run_id':run_id},
+            {'at':now,'type':'recommendation','label':result['recommendation'] + (' · IA local validada' if result['execution_mode']=='real_model' else ' · fallback determinístico'), 'run_id':run_id}
+        ]
+        with connection() as db:
+            db.execute('INSERT INTO runs VALUES (?,?,?,?)', (run_id,session_id,event_key,json.dumps(run,ensure_ascii=False)))
+            db.executemany('INSERT INTO events(session_id,payload) VALUES (?,?)', [(session_id,json.dumps(e,ensure_ascii=False)) for e in events])
+        return {**history(session_id), 'duplicate':False, 'run':run}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self, status, body, kind='application/json; charset=utf-8'):
+        content = json.dumps(body,ensure_ascii=False).encode() if isinstance(body,(dict,list)) else body
+        self.send_response(status)
+        self.send_header('Content-Type',kind)
+        self.send_header('Content-Length',str(len(content)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; frame-ancestors 'self' https://*.devin.ai https://*.devinapps.com")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        query = {k:v[0] for k,v in parse_qs(url.query).items()}
+        try:
+            if url.path == '/api/health':
+                return self.send(200,{'ok':True, 'synthetic':True})
+            if url.path == '/api/history':
+                return self.send(200,history(query.get('session_id','')))
+            if url.path in ('/api/context','/api/source'):
+                h = history(query.get('session_id',''))
+                run = next((r for r in h['runs'] if r['run_id']==query.get('snapshot_id')), None)
+                if not run:
+                    return self.send(404,{'error':'Snapshot introuvável'})
+                context = run['context']
+                if query.get('contract_id',context['contract_id']) != context['contract_id'] or query.get('as_of',context['as_of']) != context['as_of']:
+                    return self.send(400,{'error':'ID ou data não correspondem ao snapshot imutável'})
+                if url.path == '/api/source':
+                    sources = context['sources'] + context['excluded_evidence']
+                    source = next((s for s in sources if s['evidence_id']==query.get('evidence_id')), None)
+                    return self.send(200,source) if source else self.send(404,{'error':'Fonte introuvável'})
+                return self.send(200,context)
+            name = 'index.html' if url.path == '/' else 'pitch.html' if url.path == '/pitch' else url.path.lstrip('/')
+            file = (ROOT/'public'/name).resolve()
+            if not file.is_relative_to((ROOT/'public').resolve()) or not file.is_file():
+                return self.send(404,{'error':'Página não encontrada'})
+            return self.send(200,file.read_bytes(),mimetypes.guess_type(str(file))[0] or 'application/octet-stream')
+        except (ValueError,KeyError) as exc:
+            self.send(400,{'error':str(exc)})
+
+    def do_POST(self):
+        try:
+            length = int(self.headers.get('Content-Length','0'))
+            if length > 4096:
+                return self.send(413,{'error':'Pedido muito grande'})
+            data = json.loads(self.rfile.read(length) or '{}')
+            if self.path == '/api/reset':
+                # A reset forks a new demonstration, preserving the previous audit.
+                return self.send(200,{'session_id':uuid.uuid4().hex,'runs':[],'events':[]})
+            if self.path == '/api/run':
+                sid = data.get('session_id','')
+                if not isinstance(sid,str) or not re_session(sid):
+                    raise ValueError('Sessão inválida; reinicie a demo')
+                return self.send(200,execute(sid,data.get('scenario','A'),bool(data.get('replay',False))))
+            self.send(404,{'error':'Rota não encontrada'})
+        except (ValueError,KeyError,TypeError) as exc:
+            self.send(400,{'error':str(exc)})
+
+
+def re_session(value):
+    return len(value)==32 and all(c in '0123456789abcdef' for c in value)
+
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT','8000'))
+    print(f'Vértice listening on 0.0.0.0:{port}',flush=True)
+    ThreadingHTTPServer(('0.0.0.0',port),Handler).serve_forever()
