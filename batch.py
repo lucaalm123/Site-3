@@ -59,16 +59,17 @@ def fresh():
 
 
 @contextmanager
-def transaction(session_id):
+def transaction(session_id, write=True):
     if not re.fullmatch(r'[a-f0-9]{32}',session_id or ''):
         raise ValueError('Sessão do lote inválida')
     with sqlite3.connect(DB,timeout=30) as db:
         db.execute('CREATE TABLE IF NOT EXISTS batches (session_id TEXT PRIMARY KEY, payload TEXT NOT NULL)')
-        db.execute('BEGIN IMMEDIATE')
+        db.execute('BEGIN IMMEDIATE' if write else 'BEGIN')
         row = db.execute('SELECT payload FROM batches WHERE session_id=?',(session_id,)).fetchone()
         state = json.loads(row[0]) if row else fresh()
         yield state
-        db.execute('INSERT OR REPLACE INTO batches VALUES (?,?)',(session_id,json.dumps(state,ensure_ascii=False)))
+        if write:
+            db.execute('INSERT OR REPLACE INTO batches VALUES (?,?)',(session_id,json.dumps(state,ensure_ascii=False)))
 
 
 def public_state(state):
@@ -80,7 +81,7 @@ def public_state(state):
 
 
 def get_state(session_id):
-    with transaction(session_id) as state:
+    with transaction(session_id,write=False) as state:
         return public_state(state)
 
 

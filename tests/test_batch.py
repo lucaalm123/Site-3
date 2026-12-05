@@ -1,6 +1,7 @@
 import base64
 import copy
 import tempfile
+import sqlite3
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -94,6 +95,10 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(c['review']['status'],'Confirmado')
         self.assertEqual(len(c['history']),23)
         self.assertTrue(seen <= {h['run_id'] for h in c['history']}|{c['candidate']['run_id']})
+
+    def test_reading_unknown_batches_does_not_persist_them(self):
+        for i in range(5):batch.get_state(f'{i:032x}')
+        with sqlite3.connect(batch.DB) as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM batches').fetchone()[0],0)
 
     def test_export_is_traceable_and_formula_safe(self):
         d=self.nimbo();s=batch.get_state(self.sid);s['documents'][0]['name']='=HYPERLINK("bad")'
