@@ -1,6 +1,6 @@
 # Publicação AWS da demo
 
-URLs: [caso Nimbo](https://d1nmd5saofxc2l.cloudfront.net/), [lote](https://d1nmd5saofxc2l.cloudfront.net/batch), [pitch](https://d1nmd5saofxc2l.cloudfront.net/pitch) e [PDF de quatro slides](https://d1nmd5saofxc2l.cloudfront.net/vertice-pitch.pdf).
+URLs: [início](https://d1nmd5saofxc2l.cloudfront.net/), [entrada](https://d1nmd5saofxc2l.cloudfront.net/entrar), [workspace](https://d1nmd5saofxc2l.cloudfront.net/app), [caso Nimbo](https://d1nmd5saofxc2l.cloudfront.net/demo), [lote](https://d1nmd5saofxc2l.cloudfront.net/batch), [pitch](https://d1nmd5saofxc2l.cloudfront.net/pitch) e [PDF de quatro slides](https://d1nmd5saofxc2l.cloudfront.net/vertice-pitch.pdf).
 
 ## Recursos isolados, us-east-1
 
@@ -17,12 +17,12 @@ Os ambientes de IDE existentes não são parte desta publicação. CloudFront re
 
 - Aplicação em `/opt/vertice`; unit reproduzível em `deploy/vertice.service`.
 - Processo não-root `ubuntu`, reinício por systemd e `VERTICE_STATE_DIR=/var/lib/vertice`.
-- SQLite de auditoria e lote fica fora do código e sobrevive a reinícios/atualizações do pacote.
+- SQLite de auditoria, lote e workspaces fica fora do código e sobrevive a reinícios/atualizações do pacote. `workspaces.sqlite3` contém documentos privados; `stj-cache.json` contém somente a fonte pública. `StateDirectoryMode=0700` e `UMask=0077` restringem os arquivos ao usuário do serviço.
 - Qwen 3B em `/home/ubuntu/.cache/vertice`; limite de quatro threads, sem exceder as CPUs disponíveis. Sem chave de provedor de IA.
 - Na unit AWS, `VERTICE_PRELOAD_MODEL=1` aquece o modelo antes de abrir HTTP, evitando que a primeira chamada atravesse o timeout do CloudFront. Não cria rodada ou snapshot de usuário; sem modelo, o fallback continua disponível. Durante inicialização, a prontidão é confirmada por `/api/health`, não apenas pelo PID do serviço.
 - Preparação segue `scripts/setup.sh`; Ubuntu com Python gerenciado pelo sistema precisa permitir a instalação **no usuário** (`PIP_BREAK_SYSTEM_PACKAGES=1`), como nesta instância dedicada.
 
-Atualizações transferem um `git archive HEAD` para a instância, extraem em `/opt/vertice` e reiniciam `vertice.service`. Não copiar bancos SQLite para dentro do pacote. O serviço usa `/usr/bin/python3`; instalar dependências com outro Python não atualiza esse runtime.
+Atualizações transferem um `git archive HEAD` para a instância, extraem em `/opt/vertice` e reiniciam `vertice.service`. Após mudar a unit, instale-a em `/etc/systemd/system/vertice.service` e execute `sudo systemctl daemon-reload` antes do reinício. Não copiar bancos SQLite para dentro do pacote. O serviço usa `/usr/bin/python3`; instalar dependências com outro Python não atualiza esse runtime. CloudFront precisa encaminhar cookies e `Set-Cookie` sem cache para o login privado funcionar.
 
 Com acesso administrativo já configurado, as verificações são:
 
@@ -37,6 +37,6 @@ SSH é somente administração, não faz parte do uso da demo. A chave privada e
 
 ## Limites operacionais
 
-Hospedagem demonstrativa, somente dados fictícios; sem SSO, colaboração institucional ou backup automático. As decisões têm revisor declarado, não autenticado. As credenciais dos lotes ficam no navegador e o acesso não é recuperado por conta de usuário.
+Hospedagem demonstrativa sem SSO, colaboração institucional ou backup automático. O workspace aceita arquivos privados, isolados por chave de acesso, e consulta ementas públicas reais; não oferece recuperação da chave por e-mail nem gestão de membros. A fonte é periódica, limitada e pode ficar indisponível. A demonstração técnica e o lote continuam sintéticos; os revisores do lote são declarados e as credenciais desses lotes ficam no navegador.
 
 Os recursos continuam ativos e geram custos na conta AWS até serem desligados/removidos; uma conta de laboratório pode expirá-los. Encerrar a sessão Devin não encerra a EC2. Antes de remover o volume, preservar os SQLite caso seja necessário manter a auditoria; CloudFront e Elastic IP são recursos separados do processo.

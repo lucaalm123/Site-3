@@ -1,5 +1,5 @@
 [Unit]
-Description=Vertice BLIS II synthetic legal review demo
+Description=Vertice private workspace, STJ monitor and synthetic BLIS II demo
 After=network-online.target
 Wants=network-online.target
 
@@ -11,6 +11,8 @@ WorkingDirectory=/opt/vertice
 Environment=HOME=/home/ubuntu
 Environment=VERTICE_STATE_DIR=/var/lib/vertice
 StateDirectory=vertice
+StateDirectoryMode=0700
+UMask=0077
 Environment=PYTHONUNBUFFERED=1
 Environment=VERTICE_PRELOAD_MODEL=1
 ExecStart=/usr/bin/python3 /opt/vertice/server.py

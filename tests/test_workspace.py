@@ -1,0 +1,159 @@
+import base64
+import copy
+import hashlib
+import http.client
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from http.server import ThreadingHTTPServer
+import server
+import workspace
+import jurisprudence
+import model
+
+
+class QuietHandler(server.Handler):
+    def log_message(self,*args):pass
+
+
+class WorkspaceHTTPTests(unittest.TestCase):
+    def setUp(self):
+        self.directory=tempfile.TemporaryDirectory()
+        self.patches=[patch.object(workspace,'DB',Path(self.directory.name)/'workspace.sqlite3'),patch.object(workspace,'STATE_DIR',Path(self.directory.name)),patch.object(jurisprudence,'_cache',{'status':'pending','last_attempt':None,'last_success':None,'next_check':None,'sources':[],'entries':[],'error':None})]
+        for item in self.patches:item.start()
+        self.http=ThreadingHTTPServer(('127.0.0.1',0),QuietHandler)
+        self.thread=threading.Thread(target=self.http.serve_forever,daemon=True);self.thread.start()
+
+    def tearDown(self):
+        self.http.shutdown();self.http.server_close();self.thread.join()
+        for item in reversed(self.patches):item.stop()
+        self.directory.cleanup()
+
+    def request(self,path,data=None,cookie=None,extra=None):
+        connection=http.client.HTTPConnection('127.0.0.1',self.http.server_port,timeout=20)
+        headers={'Content-Type':'application/json'}
+        if cookie:headers['Cookie']=cookie
+        headers.update(extra or {})
+        connection.request('POST' if data is not None else 'GET','/api/workspace/'+path,None if data is None else json.dumps(data).encode(),headers)
+        response=connection.getresponse();body=json.loads(response.read());status=response.status;result_headers=dict(response.getheaders());connection.close()
+        return status,body,result_headers
+
+    def create(self,company='Empresa fictícia'):
+        status,body,headers=self.request('create',{'company':company})
+        self.assertEqual(status,201)
+        self.assertTrue(len(body['access_key'])==48)
+        return headers['Set-Cookie'].split(';')[0],body['access_key']
+
+    def test_private_state_requires_access(self):
+        self.assertEqual(self.request('state')[0],401)
+
+    def test_workspaces_are_isolated_and_login_recovers_only_the_key_owner(self):
+        first,key=self.create('Empresa A')
+        encoded=base64.b64encode(b'Multa por atraso de pagamento: 2%.').decode()
+        status,body,_=self.request('upload',{'name':'minuta.txt','kind':'minuta','content_b64':encoded},first)
+        self.assertEqual(status,200)
+        identifier=body['documents'][0]['id']
+        second,_=self.create('Empresa B')
+        self.assertEqual(self.request('document?id='+identifier,cookie=second)[0],404)
+        self.assertEqual(self.request('state',cookie=second)[1]['documents'],[])
+        status,_,headers=self.request('login',{'access_key':key})
+        self.assertEqual(status,200)
+        restored=headers['Set-Cookie'].split(';')[0]
+        self.assertEqual(self.request('state',cookie=restored)[1]['company'],'Empresa A')
+        self.assertTrue('access_key' not in self.request('state',cookie=restored)[1])
+        with workspace.connect() as db:
+            row=db.execute('SELECT key_hash FROM workspaces WHERE key_hash=?',(hashlib.sha256(key.encode()).hexdigest(),)).fetchone()
+        self.assertTrue(row is not None and row[0]!=key)
+
+    def test_public_cookie_is_secure_host_only_and_http_only(self):
+        status,_,headers=self.request('create',{'company':'Teste público'},extra={'Host':'vertice.example'})
+        self.assertEqual(status,201)
+        value=headers['Set-Cookie']
+        self.assertTrue(value.startswith('__Host-vertice_workspace='))
+        self.assertTrue(all(part in value for part in ('; Secure','; HttpOnly','; SameSite=Strict','; Path=/')))
+        self.assertTrue('Domain=' not in value)
+
+    def test_cross_site_and_form_posts_are_rejected(self):
+        cookie,_=self.create()
+        self.assertEqual(self.request('settings',{'monitor_enabled':False},cookie,{'Sec-Fetch-Site':'cross-site'})[0],403)
+        self.assertEqual(self.request('settings',{'monitor_enabled':False},cookie,{'Content-Type':'text/plain'})[0],403)
+
+    def test_invalid_document_is_a_controlled_error_and_not_stored(self):
+        cookie,_=self.create()
+        status,_,_=self.request('upload',{'name':'invalid.docx','kind':'base','content_b64':base64.b64encode(b'not a zip').decode()},cookie)
+        self.assertEqual(status,400)
+        self.assertEqual(self.request('state',cookie=cookie)[1]['documents'],[])
+
+    def test_settings_types_and_duplicate_upload_are_validated(self):
+        cookie,_=self.create()
+        self.assertEqual(self.request('settings',{'monitor_enabled':'false'},cookie)[0],400)
+        self.assertEqual(self.request('settings',{'watch_terms':['x']},cookie)[0],400)
+        payload={'name':'base.txt','kind':'base','content_b64':base64.b64encode(b'Contexto empresarial ficticio.').decode()}
+        self.assertEqual(self.request('upload',payload,cookie)[0],200)
+        self.assertEqual(self.request('upload',payload,cookie)[0],400)
+        self.assertEqual(len(self.request('state',cookie=cookie)[1]['documents']),1)
+
+
+class CourtEvidenceTests(unittest.TestCase):
+    def source(self):return {'key':'test','title':'Terceira Turma','resource_url':'https://dadosabertos.web.stj.jus.br/example.json','url':'https://dadosabertos.web.stj.jus.br/group/jurisprudencia','available_at':'2026-11-13','license':'Fixture de teste'}
+
+    def entry(self):return jurisprudence.record({'id':'TEST-1','numeroRegistro':'202301066699','numeroProcesso':'0001','siglaClasse':'REsp','dataPublicacao':'DJEN DATA:01/10/2026','ementa':'Contrato de serviços. Multa por atraso e cláusula penal. A incidência da Súmula 7 depende do reexame do caso.'},self.source())
+
+    def state(self):
+        return {'settings':{'watch_terms':[]},'reviews':{},'documents':[{'id':'D1','name':'minuta-ficticia.txt','kind':'minuta','sha256':'hash-minuta','segments':[{'text':'Contrato de serviços. Multa por atraso de 2%.','locator':'Linha 1'}]}]}
+
+    def test_result_field_is_never_treated_as_available_decision_text(self):
+        self.assertIsNone(jurisprudence.record({'teor':'Negando'},self.source()))
+        item=self.entry()
+        self.assertEqual(item['publication'],'2026-10-01')
+        self.assertEqual(item['available_at'],'2026-11-13')
+        self.assertIn('não consultado',item['full_text_status'])
+
+    def test_matching_is_local_quotes_are_literal_and_context_changes_reopen_review(self):
+        entry=self.entry();state=self.state()
+        with patch.object(jurisprudence,'_cache',{'entries':[entry]}),patch.object(jurisprudence,'fetch_json') as network:
+            first=jurisprudence.matches(state)[0]
+            state['reviews'][first['id']]={'status':'revisado'}
+            self.assertEqual(jurisprudence.matches(state)[0]['review']['status'],'revisado')
+            state['documents'].append({'id':'B1','name':'politica.txt','kind':'base','sha256':'new-base','segments':[{'text':'Multa exige análise da empresa.','locator':'Linha 1'}]})
+            second=jurisprudence.matches(state)[0]
+            self.assertNotEqual(first['id'],second['id'])
+            self.assertEqual(second['review']['status'],'pendente')
+            self.assertTrue(second['document_quote'] in state['documents'][0]['segments'][0]['text'])
+            self.assertTrue(second['decision_quote'] in entry['text'])
+            self.assertEqual(second['base_quotes'][0]['locator'],'Linha 1')
+            self.assertTrue(bool(second['cautions']))
+            network.assert_not_called()
+
+    def test_official_fetch_rejects_non_court_and_insecure_urls(self):
+        for url in ['http://dadosabertos.web.stj.jus.br/x','https://stj.jus.br.evil.example/x','https://127.0.0.1/','https://stj.jus.br@evil.example/']:
+            self.assertFalse(jurisprudence.official(url))
+            with self.assertRaises(ValueError):jurisprudence.fetch_json(url)
+
+    def test_quote_offsets_stay_literal_with_expanding_pdf_ligatures(self):
+        text='ﬁ'*400+' Multa contratual de 2% por atraso.'
+        quote=jurisprudence.quote(text,r'\bmulta\b')
+        self.assertTrue(quote in text and 'Multa' in quote)
+
+    def test_local_ai_rejects_nonliteral_or_extra_claims(self):
+        original='Multa por atraso deve ser analisada no contexto contratual.'
+        fake=SimpleNamespace(create_chat_completion=lambda **kwargs:{'choices':[{'message':{'content':json.dumps({'document_quote':original,'decision_quote':'Conclusão inventada não presente na fonte.'})}}]})
+        with patch.object(model,'_model',fake),patch.object(model,'MODEL_PATH',SimpleNamespace(name='fixture.gguf',is_file=lambda:True)),patch.dict('sys.modules',{'llama_cpp':SimpleNamespace(Llama=lambda **kwargs:fake)}):
+            result=model.select_legal_quotes(original,original)
+        self.assertEqual(result['execution_mode'],'deterministic_selection')
+        self.assertFalse(result['audit']['validated'])
+
+    def test_local_ai_can_only_return_validated_literal_pairs(self):
+        original='Multa por atraso deve ser analisada no contexto contratual.'
+        fake=SimpleNamespace(create_chat_completion=lambda **kwargs:{'choices':[{'message':{'content':json.dumps({'document_quote':original,'decision_quote':original})}}]})
+        with patch.object(model,'_model',fake),patch.object(model,'MODEL_PATH',SimpleNamespace(name='fixture.gguf',is_file=lambda:True)),patch.dict('sys.modules',{'llama_cpp':SimpleNamespace(Llama=lambda **kwargs:fake)}):
+            result=model.select_legal_quotes(original,original)
+        self.assertEqual(result['execution_mode'],'real_model')
+        self.assertTrue(result['audit']['validated'])
+
+
+if __name__=='__main__':unittest.main()

@@ -2,7 +2,19 @@
 
 **Demo pública:** https://d1nmd5saofxc2l.cloudfront.net/ · [Revisão em lote](https://d1nmd5saofxc2l.cloudfront.net/batch) · [Pitch](https://d1nmd5saofxc2l.cloudfront.net/pitch) · [Deck PDF — quatro slides](https://d1nmd5saofxc2l.cloudfront.net/vertice-pitch.pdf).
 
-Somente dados fictícios. Operação AWS e persistência: [DEPLOY.md](DEPLOY.md).
+Landing e workspace: `/`, `/entrar` e `/app`. A demonstração contratual original continua em `/demo`; o lote e o pitch permanecem separados. Operação AWS e persistência: [DEPLOY.md](DEPLOY.md).
+
+## Workspace e fontes oficiais
+
+- Acesso por chave privada aleatória, armazenada no servidor somente como SHA-256. Cookie HttpOnly/SameSite=Strict e Secure em HTTPS; quem tem a chave acessa o workspace. Não há recuperação por e-mail, SSO ou gestão de membros.
+- Upload local de bases e minutas em PDF/DOCX/TXT, até 5 MB e 20 arquivos por workspace, sem OCR. Arquivos privados não são enviados a fontes públicas nem provedores de IA. Drive e Linkana são conectores **não conectados**, sem autorização externa configurada.
+- Ementas **reais** da fonte oficial [STJ](https://dadosabertos.web.stj.jus.br/group/jurisprudencia), no lote mais recente da 2ª Seção, 3ª e 4ª Turmas. Recorte limitado a 600 ementas com termos contratuais por órgão; não cobre todas as decisões. Atualização mensal declarada, com latência; não é tempo real. Publicação, disponibilidade do lote e consulta do Vértice são mostradas separadamente.
+- O serviço consulta o catálogo a cada seis horas enquanto está ativo. O botão de consulta respeita um intervalo mínimo de cinco minutos, reutiliza recursos não alterados e mostra falhas parciais/indisponibilidade, sem substituir a fonte por dados fictícios. Acesso e íntegra de cada acórdão **não** foram verificados individualmente; o produto usa ementas e mantém link para conferência no STJ. DJEN e DataJud não são utilizados.
+- A triagem é temática/determinística: termos compartilhados não comprovam aplicabilidade. Trechos de bases podem complementar o contexto, sem validar autoridade/vigência. Sob demanda, Qwen local seleciona pares de citações; só saída literal validada recebe o rótulo IA local. Nenhum contrato é alterado automaticamente. Revisão humana persiste; mudança de minuta, bases ou ementa cria uma nova correspondência para conferir.
+- `workspaces.sqlite3` contém os arquivos e as revisões privadas; `stj-cache.json` contém somente dados públicos. Ambos ficam em `VERTICE_STATE_DIR`, fora do repositório. O serviço usa permissões restritas, mas não oferece backup automático ou administração institucional de acessos.
+- O exemplo de base/minuta é fictício e identificado como tal; as ementas continuam reais. Os cenários de `/demo`, `/batch` e do pitch são integralmente fictícios e não usam os uploads privados.
+
+A nova Lexi é um SVG articulado autoral: olhos, patas, cabeça e cauda animados; a jornada da landing muda a pose conforme o scroll. Há pausa de animação, navegação por âncoras e respeito a movimento reduzido. Os JPEG/PNG anteriores permanecem na demonstração técnica.
 
 ## Revisão em lote e Lexi animada
 

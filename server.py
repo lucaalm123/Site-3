@@ -16,6 +16,8 @@ from urllib.parse import parse_qs, urlparse
 from context import get_context
 from model import explain
 import batch
+import workspace
+import jurisprudence
 
 ROOT = Path(__file__).parent
 STATE_DIR = Path(os.environ.get('VERTICE_STATE_DIR', str(Path.home() / '.local/state/vertice')))
@@ -102,13 +104,15 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(15)
 
-    def send(self, status, body, kind='application/json; charset=utf-8'):
+    def send(self, status, body, kind='application/json; charset=utf-8', headers=None):
         content = json.dumps(body,ensure_ascii=False).encode() if isinstance(body,(dict,list)) else body
         self.send_response(status)
         self.send_header('Content-Type',kind)
         self.send_header('Content-Length',str(len(content)))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Referrer-Policy','same-origin')
+        for key,value in (headers or {}).items():self.send_header(key,value)
         self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; frame-ancestors 'self' https://*.devin.ai https://*.devinapps.com")
         self.end_headers()
         self.wfile.write(content)
@@ -117,8 +121,11 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         query = {k:v[0] for k,v in parse_qs(url.query).items()}
         try:
+            if url.path.startswith('/api/workspace/'):
+                return workspace.get(self,url.path,query)
             if url.path == '/api/health':
-                return self.send(200,{'ok':True, 'synthetic':True})
+                feed=jurisprudence.snapshot()
+                return self.send(200,{'ok':True,'synthetic_demo':True,'court_monitor':{key:feed[key] for key in ('status','last_attempt','last_success','entry_count','newest_publication')}})
             if url.path == '/api/batch/state':
                 return self.send(200,batch.get_state(self.headers.get('X-Batch-Session','')))
             if url.path == '/api/batch/citation':
@@ -140,11 +147,13 @@ class Handler(BaseHTTPRequestHandler):
                     source = next((s for s in sources if s['evidence_id']==query.get('evidence_id')), None)
                     return self.send(200,source) if source else self.send(404,{'error':'Fonte introuvável'})
                 return self.send(200,context)
-            name = {'/':'index.html','/pitch':'pitch.html','/batch':'batch.html','/studio':'studio.html'}.get(url.path,url.path.lstrip('/'))
+            name = {'/':'home.html','/entrar':'entry.html','/app':'workspace.html','/demo':'index.html','/pitch':'pitch.html','/batch':'batch.html','/studio':'studio.html'}.get(url.path,url.path.lstrip('/'))
             file = (ROOT/'public'/name).resolve()
             if not file.is_relative_to((ROOT/'public').resolve()) or not file.is_file():
                 return self.send(404,{'error':'Página não encontrada'})
             return self.send(200,file.read_bytes(),mimetypes.guess_type(str(file))[0] or 'application/octet-stream')
+        except PermissionError as exc:
+            self.send(401,{'error':str(exc)})
         except (ValueError,KeyError) as exc:
             self.send(400,{'error':str(exc)})
 
@@ -154,11 +163,22 @@ class Handler(BaseHTTPRequestHandler):
             if not raw_length.isdecimal() or self.headers.get('Transfer-Encoding'):
                 return self.send(400,{'error':'Comprimento de corpo inválido'})
             length = int(raw_length)
-            if length > (7*1024*1024 if self.path == '/api/batch/upload' else 16384 if self.path.startswith('/api/batch/') else 4096):
+            if length > (7*1024*1024 if self.path in ('/api/batch/upload','/api/workspace/upload') else 16384 if self.path.startswith(('/api/batch/','/api/workspace/')) else 4096):
                 return self.send(413,{'error':'Pedido muito grande'})
+            if self.path.startswith('/api/workspace/'):
+                if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json' or self.headers.get('Sec-Fetch-Site')=='cross-site':
+                    return self.send(403,{'error':'Envie o pedido pela interface do Vértice.'})
             data = json.loads(self.rfile.read(length) or '{}')
             if not isinstance(data,dict):
                 raise ValueError('O corpo deve ser um objeto JSON')
+            if self.path.startswith('/api/workspace/'):
+                peer=(self.headers.get('X-Forwarded-For','').split(',')[-1].strip() or self.client_address[0])[:100]
+                if not admit_action(peer+':workspace',60):return self.send(429,{'error':'Limite temporário. Aguarde um minuto.'})
+                slot=BATCH_SLOTS if self.path.endswith('/upload') else EXECUTION_SLOTS if self.path.endswith('/ai') else None
+                if slot and not slot.acquire(blocking=False):return self.send(429,{'error':'Processamento ocupado. Tente em instantes.'})
+                try:return workspace.post(self,self.path,data)
+                finally:
+                    if slot:slot.release()
             if self.path.startswith('/api/batch/'):
                 sid=data.get('session_id','')
                 if not isinstance(sid,str) or not re_session(sid):
@@ -189,6 +209,8 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     EXECUTION_SLOTS.release()
             self.send(404,{'error':'Rota não encontrada'})
+        except PermissionError as exc:
+            self.send(401,{'error':str(exc)})
         except (ValueError,KeyError,TypeError) as exc:
             self.send(400,{'error':str(exc)})
         except (socket.timeout, TimeoutError):
@@ -207,4 +229,5 @@ if __name__ == '__main__':
         warmup = explain(get_context(snapshot_id='WARMUP',scenario='A'))
         print('Model warmup: '+warmup['execution_mode'],flush=True)
     print(f'Vértice listening on 0.0.0.0:{port}',flush=True)
+    jurisprudence.start()
     ThreadingHTTPServer(('0.0.0.0',port),Handler).serve_forever()
