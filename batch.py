@@ -185,7 +185,10 @@ def text_field_value(text,field_key,document_version=None):
         scope_key=re.sub(phase_pattern,'',key_words)
         owners=[word for word in re.findall(r'\b(?:d[ao]s?|de)\s+([a-z]+)',scope_key) if word!='versao']
         main_objects={'contrato','minuta','documento','instrumento'}
-        document_scope=not owners or owners[0] in main_objects
+        independent_objects={'aditivo','anexo','pedido','proposta','politica','parecer','ata','procuracao'}
+        # Generic document nouns can wrap a different versioned object:
+        # "minuta do aditivo v2" is not evidence that contract v3 is obsolete.
+        document_scope=not owners or (owners[0] in main_objects and not any(owner in independent_objects for owner in owners))
         explicit_document=bool(document_scope and re.search(r'\b(?:contrato|minuta|documento|instrumento)\b',scope_key))
         version_outside=bool(document_scope and current_version and tagged_versions and current_version not in tagged_versions)
         phase_required=re.search(phase_pattern,key_words)

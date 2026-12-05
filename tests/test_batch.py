@@ -330,6 +330,12 @@ class BatchTests(unittest.TestCase):
                 self.assertEqual(batch.text_field_value(text,'approval','v3'),'Diretoria jurídica')
                 self.assertIn('Conselho',batch.text_field_value(text,'approval','não identificada'))
 
+    def test_nested_document_caption_keeps_independent_object_approval(self):
+        for caption in ['Aprovação da minuta do aditivo (v2)','Aprovação do instrumento do anexo (v2)','Aprovação do documento da política (v2)']:
+            with self.subTest(caption=caption):
+                value=batch.text_field_value('Aprovador: Diretoria jurídica; '+caption+': Conselho','approval','v3')
+                self.assertIn('Conselho',value)
+
     def test_approval_metadata_is_not_an_additional_approver(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
