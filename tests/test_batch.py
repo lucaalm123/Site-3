@@ -241,6 +241,10 @@ class BatchTests(unittest.TestCase):
                 with self.subTest(name=name,tail=tail):
                     self.assertEqual(batch.text_field_value(name+tail,'counterparty'),name)
 
+    def test_personal_header_with_delimiter_does_not_identify_missing_party(self):
+        for delimiter in [' — ',' - ',' / ']:
+            self.assertIsNone(batch.text_field_value('Representante da contratada'+delimiter+'Nome da empresa: ____','counterparty'))
+
     def test_qualified_identifier_is_not_a_party_name(self):
         for value in ['CNPJ: ____ CNPJ da Contratada: 123','CNPJ da Contratada: A definir','CNPJ da primeira Contratada: 123','CNPJ do representante da Contratada: 12.345.678/0001-90']:
             with self.subTest(value=value):self.assertIsNone(batch.text_field_value(value,'counterparty'))

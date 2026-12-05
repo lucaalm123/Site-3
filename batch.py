@@ -215,7 +215,7 @@ def text_field_value(text,field_key,document_version=None):
             values.setdefault(norm(value),value)
         return '; '.join(values.values())
     header=rf'(?:{metadata_labels})(?:{metadata_owner}|(?:\s+(?:legal|comercial|principal|autorizad[oa]|t[eé]cnic[oa]))?\s*[-–—/]?)'
-    if not re.fullmatch(header,prefix.strip(' ;'),re.I):names.append(prefix)
+    if not re.fullmatch(header,prefix.strip(' ;:-–—/\t\r\n'),re.I):names.append(prefix)
     if not named_party and unstructured_party is not None:names.append(unstructured_party)
     names.extend(trade_names)
     for name in names:
