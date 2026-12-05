@@ -11,12 +11,21 @@ _model = None
 _lock = threading.Lock()
 
 
+def prepare_model_context(context):
+    # Excluded source bodies remain inspectable in the snapshot, never in model input.
+    return {**context, 'excluded_evidence': [
+        {key: source[key] for key in ('evidence_id','locator','reason')}
+        for source in context['excluded_evidence']
+    ]}
+
+
 def explain(context, fail=False):
     global _model
     verification = context['verification']
     ids = [s['evidence_id'] for s in context['sources']]
-    payload = json.dumps(context, ensure_ascii=False, sort_keys=True)
-    audit = {'provider': 'llama.cpp local CPU', 'model': 'Qwen2.5-0.5B-Instruct Q5_K_M', 'context_sha256': hashlib.sha256(payload.encode()).hexdigest(), 'context_consumed': False}
+    request_context = prepare_model_context(context)
+    payload = json.dumps(request_context, ensure_ascii=False, sort_keys=True)
+    audit = {'provider': 'llama.cpp local CPU', 'model': 'Qwen2.5-0.5B-Instruct Q5_K_M', 'context_sha256': hashlib.sha256(payload.encode()).hexdigest(), 'context_consumed': False, 'request_context':request_context}
     try:
         if fail:
             raise RuntimeError('Falha da IA injetada pelo cenário de teste')

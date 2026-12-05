@@ -89,7 +89,7 @@ function render() {
   $('#retrieved').innerHTML = context.sources.map((source) => `<li><button class="inline-source" data-source="${escapeHTML(source.evidence_id)}">${escapeHTML(source.evidence_id)}</button> · ${escapeHTML(source.locator)}</li>`).join('');
   $('#excluded').innerHTML = context.excluded_evidence.map((source) => `<div><button class="inline-source" data-source="${escapeHTML(source.evidence_id)}">${escapeHTML(source.evidence_id)}</button><p>${escapeHTML(source.reason)}</p></div>`).join('') || '<p>Nenhum item excluído.</p>';
   $('#gaps').textContent = context.gaps_or_conflicts.join(' ') || 'Nenhuma lacuna ou conflito detectado no recorte sintético.';
-  $('#context-json').textContent = JSON.stringify(context, null, 2);
+  $('#context-json').textContent = JSON.stringify(current.model_audit.request_context, null, 2);
   $('#model-audit').textContent = `${modes[current.execution_mode]} · ${current.model_audit.model}\nContexto SHA-256: ${current.model_audit.context_sha256}\nConsumo confirmado: ${current.model_audit.context_consumed ? 'sim' : 'não'} · ${current.run_id}`;
   const existingExplanation = $('#ai-explanation');
   if (existingExplanation) existingExplanation.remove();
