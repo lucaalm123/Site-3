@@ -177,7 +177,13 @@ def quote(text,pattern):
 def matches(state,feed=None):
     documents=[d for d in state['documents'] if d['kind']=='minuta']
     if not documents:return []
-    patterns={**TOPICS,**{term:r'\b'+re.escape(norm(term))+r'\b' for term in state['settings'].get('watch_terms',[])}}
+    patterns=TOPICS.copy()
+    labels={norm(label):label for label in patterns}
+    for term in state['settings'].get('watch_terms',[]):
+        normalized=norm(term)
+        label=labels.setdefault(normalized,term)
+        exact=r'\b'+re.escape(normalized)+r'\b'
+        patterns[label]='(?:'+patterns[label]+'|'+exact+')' if label in patterns else exact
     with _lock:entries=_cache['entries'][:]
     corpus=[]
     for entry in entries:
@@ -185,6 +191,14 @@ def matches(state,feed=None):
         topics={topic for topic,pattern in patterns.items() if re.search(pattern,normalized)}
         if topics:corpus.append((entry,topics))
     bases=[d for d in state['documents'] if d['kind']=='base']
+    base_context=[]
+    for base in bases:
+        segments=[]
+        for segment in base['segments']:
+            normalized=norm(segment['text'])
+            topics={topic for topic,pattern in patterns.items() if re.search(pattern,normalized)}
+            if topics:segments.append((segment,topics))
+        base_context.append((base,segments))
     basis='|'.join(sorted(d['sha256'] for d in bases))
     candidates=[]
     for document in documents:
@@ -203,9 +217,12 @@ def matches(state,feed=None):
         key=hashlib.sha256(fingerprint.encode()).hexdigest()[:32]
         pattern=patterns[common[0]]
         base_quotes=[]
-        for base in bases:
-            segment=next((s for s in base['segments'] if any(re.search(patterns[t],norm(s['text'])) for t in common)),None)
-            if segment:base_quotes.append({'id':base['id'],'name':base['name'],'locator':segment['locator'],'text':segment['text'][:1000]})
+        for base,segments in base_context:
+            found=next(((segment,topics) for segment,topics in segments if any(t in topics for t in common)),None)
+            if found:
+                segment,topics=found
+                topic=next(t for t in common if t in topics)
+                base_quotes.append({'id':base['id'],'name':base['name'],'locator':segment['locator'],'text':quote(segment['text'],patterns[topic])})
             if len(base_quotes)>=3:break
         cautions=[]
         if re.search(r'\b(?:sumula\s*(?:n\.?\s*)?7|admissibilidade|reexame)\b',norm(entry['text'])):cautions.append('A ementa menciona admissibilidade ou reexame. Confira se há tese de mérito pertinente.')

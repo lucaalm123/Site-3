@@ -139,6 +139,14 @@ class CourtEvidenceTests(unittest.TestCase):
         quote=jurisprudence.quote(text,r'\bmulta\b')
         self.assertTrue(quote in text and 'Multa' in quote)
 
+    def test_extra_topic_never_narrows_an_existing_legal_topic(self):
+        state=self.state();state['documents'][0]['segments'][0]['text']='A cláusula penal compensatória exige revisão.'
+        with patch.object(jurisprudence,'_cache',{'entries':[self.entry()]}):
+            expected=jurisprudence.matches(state)[0]['id']
+            for term in ['Multa','MULTA','multa']:
+                state['settings']['watch_terms']=[term]
+                self.assertEqual(jurisprudence.matches(state)[0]['id'],expected)
+
     def test_local_ai_rejects_nonliteral_or_extra_claims(self):
         original='Multa por atraso deve ser analisada no contexto contratual.'
         fake=SimpleNamespace(create_chat_completion=lambda **kwargs:{'choices':[{'message':{'content':json.dumps({'document_quote':original,'decision_quote':'Conclusão inventada não presente na fonte.'})}}]})
