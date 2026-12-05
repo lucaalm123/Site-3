@@ -253,6 +253,12 @@ class BatchTests(unittest.TestCase):
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Diretoria jurídica')
         self.assertEqual(batch.text_field_value('Aprovação anterior (à assinatura): Conselho','approval'),'Conselho')
 
+    def test_pre_signature_qualifier_does_not_mark_requirement_as_history(self):
+        for phase in ['pré-assinatura','pré assinatura','pré-celebração','pré-formalização']:
+            with self.subTest(phase=phase):
+                value=batch.text_field_value('Aprovador: Diretoria jurídica; Aprovação anterior ('+phase+'): Conselho','approval')
+                self.assertIn('Conselho',value)
+
     def test_approval_metadata_is_not_an_additional_approver(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
