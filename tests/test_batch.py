@@ -319,6 +319,13 @@ class BatchTests(unittest.TestCase):
             text='Aprovador: Diretoria jurídica; Aprovação (v2): Conselho'
             self.assertIn('Conselho',batch.text_field_value(text,'approval',version))
 
+    def test_explicit_minuta_version_does_not_need_a_history_marker(self):
+        for caption in ['Aprovação da minuta (v2)','Aprovação anterior à assinatura da versão v2 da minuta','Aprovação do contrato de serviços (v2)']:
+            text='Aprovador: Diretoria jurídica; '+caption+': Conselho'
+            with self.subTest(caption=caption):
+                self.assertEqual(batch.text_field_value(text,'approval','v3'),'Diretoria jurídica')
+                self.assertIn('Conselho',batch.text_field_value(text,'approval','não identificada'))
+
     def test_approval_metadata_is_not_an_additional_approver(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])

@@ -181,9 +181,14 @@ def text_field_value(text,field_key,document_version=None):
         # Only compare historical captions scoped to this document. A version
         # on another owned object, or an unknown document version, is no proof
         # that an approval requirement is obsolete.
-        document_scope=not re.search(r'\b(?:d[ao]s?|de)\s+(?!(?:contrato|minuta|documento|instrumento|assinatura|celebracao|formalizacao)s?\b)\w+',key)
+        phase_pattern=r'\b(?:pre\s+|(?:anterior(?:mente)?|previamente|previa)\s+a(?:o|s|os)?\s+|antes\s+(?:d[ao]s?|de)\s+)(?!versao\b|v\s*\d)[a-z]\w*'
+        scope_key=re.sub(phase_pattern,'',key_words)
+        owners=[word for word in re.findall(r'\b(?:d[ao]s?|de)\s+([a-z]+)',scope_key) if word!='versao']
+        main_objects={'contrato','minuta','documento','instrumento'}
+        document_scope=not owners or owners[0] in main_objects
+        explicit_document=bool(document_scope and re.search(r'\b(?:contrato|minuta|documento|instrumento)\b',scope_key))
         version_outside=bool(document_scope and current_version and tagged_versions and current_version not in tagged_versions)
-        phase_required=re.search(r'\b(?:pre\s+|(?:antes|anterior(?:mente)?|previamente|previa)\s+(?:a(?:o|s|os)?|d[ao]s?|de)\s+)(?!versao\b|v\s*\d)[a-z]',key_words)
+        phase_required=re.search(phase_pattern,key_words)
         identifier_label=re.sub(r'\(\s*(?:matriz|filial)\s*\)|\[\s*(?:matriz|filial)\s*\]','',label,flags=re.I).strip()
         if re.fullmatch(identifier_labels,identifier_label,re.I):identifiers.append((identifier_label.split()[0].upper(),content))
         elif re.match(r'^(?:cnpj|cpf)\b',key):continue
@@ -194,6 +199,7 @@ def text_field_value(text,field_key,document_version=None):
                 (trade_names if re.fullmatch(r'nome\s+(?:fantasia|comercial)',key) else names).append(content)
             elif i==0 and not re.search(r'\b(?:representantes?|signatarios?|testemunhas?|responsave(?:l|is)|cargos?)\b',key):
                 unstructured_party=label+': '+content.strip()
+        elif version_outside and explicit_document:continue
         elif re.match(r'^(?:prazo|observacao|nota|data|vigencia|referencia|codigo)\b',key):continue
         elif re.search(r'\b(?:historic[oa]s?|antig[oa]s?|revogad[oa]s?|substituid[oa]s?)\b',key):continue
         elif re.search(r'\banterior(?:es|mente)?\b',key_words) and (version_outside or not phase_required):continue
