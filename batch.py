@@ -285,6 +285,8 @@ def review_cell(state,data):
     document=find_document(state,data.get('document_id'))
     cell=document['cells'].get(data.get('key'))
     if not cell: raise ValueError('Célula não encontrada')
+    if cell['context_updated']:
+        raise ValueError('A fonte mudou após esta análise. Reprocesse a célula antes de registrar uma decisão.')
     action=data.get('decision')
     if action not in ('confirm','correct','exception'): raise ValueError('Decisão inválida')
     reviewer=str(data.get('reviewer','')).strip()[:100]

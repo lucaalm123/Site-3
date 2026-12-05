@@ -107,6 +107,13 @@ class BatchTests(unittest.TestCase):
         a=batch.analyse_cell(s,d,batch.QUESTIONS[1])
         self.assertEqual(a['value'],200000);self.assertEqual(a['status'],'Divergência')
 
+    def test_cannot_accept_candidate_after_its_source_is_revoked(self):
+        d=self.nimbo();self.review(d)
+        batch.mutate(self.sid,'source',{'action':'update'});batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})
+        batch.mutate(self.sid,'source',{'action':'revoke'})
+        with self.assertRaisesRegex(ValueError,'Reprocesse'):self.review(d,accept_candidate=True)
+        s=batch.get_state(self.sid);self.assertEqual(len(s['decisions']),1)
+
     def test_export_is_traceable_and_formula_safe(self):
         d=self.nimbo();s=batch.get_state(self.sid);s['documents'][0]['name']='=HYPERLINK("bad")'
         csv=batch.export_csv(s).decode();self.assertIn("'=HYPERLINK",csv);self.assertIn('ATOM-RETENTION v1',csv);self.assertIn('60 dias',csv);self.assertIn('Pendente',csv)
