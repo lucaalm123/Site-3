@@ -30,7 +30,15 @@ let ticking = false;
 function scrollUpdate() {
   if (ticking || chapter.hidden) return;
   ticking = true;
-  requestAnimationFrame(() => { const r = chapter.getBoundingClientRect(); const distance = chapter.offsetHeight - document.querySelector('.folio-sticky').offsetHeight; setProgress(-r.top / Math.max(1, distance)); ticking = false; });
+  requestAnimationFrame(() => {
+    const top = chapter.getBoundingClientRect().top + scrollY;
+    const distance = chapter.offsetHeight - document.querySelector('.folio-sticky').offsetHeight;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const end = Math.min(top + distance, maxScroll);
+    const start = Math.max(0, Math.min(top, end - distance));
+    setProgress((scrollY - start) / Math.max(1, end - start));
+    ticking = false;
+  });
 }
 addEventListener('scroll', scrollUpdate, { passive: true });
 addEventListener('resize', scrollUpdate);
