@@ -1,2 +1,2 @@
 llama-cpp-python==0.3.16
-pypdf==6.21.4
+-r requirements-batch.txt
