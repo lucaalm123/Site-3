@@ -32,6 +32,7 @@ async function run(scenario = 'A', replay = false) {
   if (busy) return;
   setBusy(true);
   $('#opening').hidden = true;
+  $('#folio-chapter').hidden = true;
   $('#case').hidden = false;
   $('#state-badge').textContent = 'Reavaliando contexto';
   $('#rec-title').textContent = 'A fonte mudou. Reavaliando o vínculo…';
@@ -63,6 +64,7 @@ function render() {
   const email = context.sources.find((source) => source.evidence_id === 'EML-071');
   const originalEmail = email || context.excluded_evidence.find((source) => source.evidence_id === 'EML-071');
   $('#opening').hidden = true;
+  $('#folio-chapter').hidden = true;
   $('#case').hidden = false;
   $('#process-context').classList.add('done');
   $('#process-decide').classList.add('done');
@@ -131,6 +133,6 @@ $('#next-action-button').addEventListener('click', () => { $('#action-descriptio
 function closeAction() { $('#action-dialog').close(); $('#next-action-button').focus(); }
 $('#close-action').addEventListener('click', closeAction);
 $('#acknowledge').addEventListener('click', closeAction);
-$('#reset').addEventListener('click', async () => { if (busy) return; await newSession(); $('#case').hidden = true; $('#opening').hidden = false; $('#open-case').focus(); $('#main').scrollIntoView({ block: 'start' }); });
+$('#reset').addEventListener('click', async () => { if (busy) return; await newSession(); $('#case').hidden = true; $('#opening').hidden = false; $('#folio-chapter').hidden = false; $('#open-case').focus(); $('#main').scrollIntoView({ block: 'start' }); });
 $('#export').addEventListener('click', () => { const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'vertice-evidencias.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
 (async () => { if (session) { try { data = await api(`/api/history?session_id=${encodeURIComponent(session)}`); current = data.runs.at(-1); if (current) render(); } catch { session = null; } } })();

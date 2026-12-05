@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-python -m pip install --user -r requirements.txt --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+CMAKE_BUILD_PARALLEL_LEVEL=4 CMAKE_ARGS='-DGGML_NATIVE=OFF -DLLAMA_CURL=OFF' python -m pip install --user -r requirements.txt --no-binary=llama-cpp-python
 model_dir="${HOME}/.cache/vertice"
 mkdir -p "$model_dir"
 model_file="$model_dir/qwen2.5-0.5b-instruct-q5_k_m.gguf"
