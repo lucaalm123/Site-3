@@ -149,6 +149,20 @@ class CourtEvidenceTests(unittest.TestCase):
                 state['settings']['watch_terms']=[term]
                 self.assertEqual(jurisprudence.matches(state)[0]['id'],expected)
 
+    def test_review_queue_shares_slots_and_advances_without_losing_review(self):
+        state=self.state()
+        state['documents'].append({**copy.deepcopy(state['documents'][0]),'id':'D2','name':'outra-minuta.txt','sha256':'other-hash'})
+        entries=[{**self.entry(),'id':str(i),'title':'REsp '+str(i)} for i in range(45)]
+        with patch.object(jurisprudence,'_cache',{'entries':entries}):
+            first=jurisprudence.matches(state)
+            self.assertEqual({m['document_id'] for m in first},{'D1','D2'})
+            self.assertEqual(len(first),30)
+            old={m['id'] for m in first}
+            state['reviews'][first[0]['id']]={'status':'descartado','at':'2026-12-05T19:00:00+00:00'}
+            refreshed=jurisprudence.matches(state)
+            self.assertTrue(any(m['id'] not in old and m['review']['status']=='pendente' for m in refreshed))
+            self.assertTrue(any(m['id']==first[0]['id'] and m['review']['status']=='descartado' for m in refreshed))
+
     def test_local_ai_rejects_nonliteral_or_extra_claims(self):
         original='Multa por atraso deve ser analisada no contexto contratual.'
         fake=SimpleNamespace(create_chat_completion=lambda **kwargs:{'choices':[{'message':{'content':json.dumps({'document_quote':original,'decision_quote':'Conclusão inventada não presente na fonte.'})}}]})

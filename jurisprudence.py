@@ -14,6 +14,7 @@ import time
 import unicodedata
 import urllib.parse
 import urllib.request
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -211,10 +212,23 @@ def matches(state,feed=None):
             if not common:continue
             candidates.append((document,text,entry,common))
     candidates.sort(key=lambda item:(len(item[3]),item[2]['publication'] or ''),reverse=True)
-    results=[]
-    for document,text,entry,common in candidates[:30]:
+    queues={status:{d['id']:deque() for d in documents} for status in ('pendente','revisado','descartado')}
+    for document,text,entry,common in candidates:
         fingerprint='\0'.join((document['sha256'],basis,entry['id'],entry['title'],entry['court'],str(entry['publication']),entry['text'],','.join(sorted(common))))
         key=hashlib.sha256(fingerprint.encode()).hexdigest()[:32]
+        status=state.get('reviews',{}).get(key,{}).get('status','pendente')
+        queues[status][document['id']].append((document,text,entry,common,key))
+    selected=[]
+    for status,per_document in queues.items():
+        if status!='pendente':
+            for identifier,queue in per_document.items():
+                per_document[identifier]=deque(sorted(queue,key=lambda item:state['reviews'].get(item[4],{}).get('at',''),reverse=True))
+        count=0
+        while count<30 and any(per_document.values()):
+            for queue in per_document.values():
+                if queue and count<30:selected.append(queue.popleft());count+=1
+    results=[]
+    for document,text,entry,common,key in selected:
         pattern=patterns[common[0]]
         base_quotes=[]
         for base,segments in base_context:
