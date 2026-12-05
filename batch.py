@@ -170,7 +170,7 @@ def text_field_value(text,field_key):
                 named_party=True;names.append(content)
             elif i==0 and not re.search(r'\b(?:representantes?|signatarios?|testemunhas?|responsave(?:l|is)|cargos?)\b',key):
                 unstructured_party=label+': '+content.strip()
-        elif re.match(r'^(?:prazo|observacao|nota|data|vigencia|referencia|codigo)\b',key) or re.search(r'\b(?:historico|antig[oa]|revogad[oa]|substituid[oa])\b|\banterior\s*$',key):continue
+        elif re.match(r'^(?:prazo|observacao|nota|data|vigencia|referencia|codigo)\b',key) or re.search(r'\b(?:historic[oa]s?|antig[oa]s?|revogad[oa]s?|substituid[oa]s?)\b|\banterior(?:es|mente)?\b(?!\s+a(?:o|s|os)?\b)',re.sub(r'[^\w\s]',' ',key)):continue
         elif re.match(r'^cargo\b',key):approvals.append((3,content))
         elif re.match(r'^responsave(?:l|is)\b',key):approvals.append((2,content))
         elif re.search(r'\b(?:aprovador(?:es)?|autoridade(?:s)?|aprovac(?:ao|oes))\b',key):approvals.append((0,content))

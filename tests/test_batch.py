@@ -239,6 +239,15 @@ class BatchTests(unittest.TestCase):
         a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Divergência');self.assertIn('Conselho de administração',a['value'])
         self.assertEqual(batch.text_field_value('Aprovador anterior: Conselho; Aprovador: Diretoria jurídica','approval'),'Diretoria jurídica')
 
+    def test_historical_approver_keeps_its_role_with_version_qualifier(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        for label in ['Aprovador anterior (versão v2)','Aprovador anterior [v2]','Aprovadores anteriores (v2)','Aprovadores antigos (v2)']:
+            with self.subTest(label=label):
+                segment['text']='Cláusula 7 - Aprovação exigida: '+label+': Conselho; Aprovador: Diretoria jurídica'
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Diretoria jurídica')
+        self.assertEqual(batch.text_field_value('Aprovação anterior (à assinatura): Conselho','approval'),'Conselho')
+
     def test_approval_metadata_is_not_an_additional_approver(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
