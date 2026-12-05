@@ -118,7 +118,7 @@ class BatchTests(unittest.TestCase):
     def test_empty_nested_party_field_is_not_conforming(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
-        for placeholder in ['Razão social:','Razão social: ______','______','N/A','Denominação social: ______','Razão social: ____; CNPJ: ____']:
+        for placeholder in ['Razão social:','Razão social: ______','______','N/A','Denominação social: ______','Razão social: ____; CNPJ: ____','Razão social: A definir','Nome: Não identificada']:
             with self.subTest(placeholder=placeholder):
                 segment['text']='Cláusula 1 - Contraparte: '+placeholder
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[0])
