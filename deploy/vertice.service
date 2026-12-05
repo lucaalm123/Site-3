@@ -12,6 +12,7 @@ Environment=HOME=/home/ubuntu
 Environment=VERTICE_STATE_DIR=/var/lib/vertice
 StateDirectory=vertice
 Environment=PYTHONUNBUFFERED=1
+Environment=VERTICE_PRELOAD_MODEL=1
 ExecStart=/usr/bin/python3 /opt/vertice/server.py
 Restart=on-failure
 RestartSec=3

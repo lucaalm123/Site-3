@@ -201,5 +201,10 @@ def re_session(value):
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT','8000'))
+    if os.environ.get('VERTICE_PRELOAD_MODEL') == '1':
+        # Load weights and validate a synthetic context before accepting HTTP.
+        # This is not a user run and must not create an audit snapshot.
+        warmup = explain(get_context(snapshot_id='WARMUP',scenario='A'))
+        print('Model warmup: '+warmup['execution_mode'],flush=True)
     print(f'Vértice listening on 0.0.0.0:{port}',flush=True)
     ThreadingHTTPServer(('0.0.0.0',port),Handler).serve_forever()

@@ -19,6 +19,7 @@ Os ambientes de IDE existentes não são parte desta publicação. CloudFront re
 - Processo não-root `ubuntu`, reinício por systemd e `VERTICE_STATE_DIR=/var/lib/vertice`.
 - SQLite de auditoria e lote fica fora do código e sobrevive a reinícios/atualizações do pacote.
 - Qwen 3B em `/home/ubuntu/.cache/vertice`; limite de quatro threads, sem exceder as CPUs disponíveis. Sem chave de provedor de IA.
+- Na unit AWS, `VERTICE_PRELOAD_MODEL=1` aquece o modelo antes de abrir HTTP, evitando que a primeira chamada atravesse o timeout do CloudFront. Não cria rodada ou snapshot de usuário; sem modelo, o fallback continua disponível. Durante inicialização, a prontidão é confirmada por `/api/health`, não apenas pelo PID do serviço.
 - Preparação segue `scripts/setup.sh`; Ubuntu com Python gerenciado pelo sistema precisa permitir a instalação **no usuário** (`PIP_BREAK_SYSTEM_PACKAGES=1`), como nesta instância dedicada.
 
 Atualizações transferem um `git archive HEAD` para a instância, extraem em `/opt/vertice` e reiniciam `vertice.service`. Não copiar bancos SQLite para dentro do pacote. O serviço usa `/usr/bin/python3`; instalar dependências com outro Python não atualiza esse runtime.
