@@ -289,7 +289,7 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(batch.text_field_value('Aprovação anterior (versão v3, pré-assinatura): Conselho','approval'),'Conselho')
 
     def test_pre_signature_qualifier_does_not_mark_requirement_as_history(self):
-        for phase in ['pré-assinatura','pré assinatura','pré-celebração','pré-formalização','pré‑assinatura','pré–assinatura','antes da assinatura','prévia à assinatura']:
+        for phase in ['pré-assinatura','pré assinatura','pré-celebração','pré-formalização','pré‑assinatura','pré–assinatura','antes da assinatura','prévia à assinatura','anterior à contratação','pré-contratação','anterior à entrega']:
             with self.subTest(phase=phase):
                 value=batch.text_field_value('Aprovador: Diretoria jurídica; Aprovação anterior ('+phase+'): Conselho','approval')
                 self.assertIn('Conselho',value)

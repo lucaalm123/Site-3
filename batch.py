@@ -183,7 +183,7 @@ def text_field_value(text,field_key,document_version=None):
         # that an approval requirement is obsolete.
         document_scope=not re.search(r'\b(?:d[ao]s?|de)\s+(?!(?:contrato|minuta|documento|instrumento|assinatura|celebracao|formalizacao)s?\b)\w+',key)
         version_outside=bool(document_scope and current_version and tagged_versions and current_version not in tagged_versions)
-        phase_required=re.search(r'\b(?:pre\s*|(?:antes|anterior(?:mente)?|previamente|previa)\s+(?:a(?:o|s|os)?|d[ao]s?)\s+)(?:assinatura|celebracao|formalizacao)\b',key_words)
+        phase_required=re.search(r'\b(?:pre\s+|(?:antes|anterior(?:mente)?|previamente|previa)\s+(?:a(?:o|s|os)?|d[ao]s?|de)\s+)(?!versao\b|v\s*\d)[a-z]',key_words)
         identifier_label=re.sub(r'\(\s*(?:matriz|filial)\s*\)|\[\s*(?:matriz|filial)\s*\]','',label,flags=re.I).strip()
         if re.fullmatch(identifier_labels,identifier_label,re.I):identifiers.append((identifier_label.split()[0].upper(),content))
         elif re.match(r'^(?:cnpj|cpf)\b',key):continue
