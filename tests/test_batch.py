@@ -211,6 +211,15 @@ class BatchTests(unittest.TestCase):
         segment['text']='Cláusula 1 - Contraparte: CNPJ: ____ Razão social: Nimbo Serviços'
         a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Nimbo Serviços')
 
+    def test_qualified_metadata_does_not_supply_a_party_name(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
+        for label in ['Representante da Contratada','Nome do representante da Contratada','Responsáveis pela Contratada','Endereço da Contratada','Contato da Contratante','Signatários da Contraparte']:
+            with self.subTest(label=label):
+                segment['text']='Cláusula 1 - Contraparte: CNPJ: ____ '+label+': Ana Silva'
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
+        self.assertEqual(batch.text_field_value('Razão social: Representante Comercial Ltda CNPJ: ____','counterparty'),'Representante Comercial Ltda')
+
     def test_approval_history_does_not_replace_current_requirement(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])

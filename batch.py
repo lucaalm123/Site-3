@@ -148,7 +148,11 @@ def text_field_value(text,field_key):
     # Parse subfields before interpreting their role; do not discard an unknown
     # requirement just because a recognized approver also appears in the clause.
     name_labels=r'raz[aã]o\s+social|denomina[cç][aã]o\s+social|contraparte|contratante|contratada|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+(?:contraparte|empresa|parte)))?'
-    inline=name_labels+'|CNPJ|CPF' if field_key=='counterparty' else 'CNPJ|CPF'
+    metadata_labels=r'representantes?|signat[aá]rios?|testemunhas?|respons[aá]ve(?:l|is)|cargos?|endere[cç]os?|telefones?|e-?mails?|contatos?|ceps?'
+    # Match a qualified metadata caption before any name alias inside it.
+    # Do not consume a following CNPJ/CPF caption as part of a company name.
+    metadata_inline=rf'(?:(?:nome|CNPJ|CPF)\s+(?:\w+\s+){{1,4}})?(?:{metadata_labels})\b(?:(?!\b(?:CNPJ|CPF)\b)[^:;]){{0,80}}'
+    inline=metadata_inline+'|'+name_labels+'|CNPJ|CPF' if field_key=='counterparty' else 'CNPJ|CPF'
     pattern=rf'^\s*(?P<first>[^:;]{{1,80}})\s*:|;\s*(?P<other>[^:;]{{1,80}})\s*:|(?<!\w)(?P<inline>{inline})\s*:'
     fields=list(re.finditer(pattern,text,re.I))
     if not fields:return substantive_text(text)
@@ -160,11 +164,11 @@ def text_field_value(text,field_key):
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
         key=norm(label)
         if key in {'cnpj','cpf'}:identifiers.append((label.upper(),content))
-        elif re.match(r'^(?:endereco|telefone|e-?mail|contato|cep)\b',key):continue
+        elif re.match(r'^(?:enderecos?|telefones?|e-?mails?|contatos?|ceps?)\b',key):continue
         elif field_key=='counterparty':
             if re.fullmatch(name_labels,label,re.I):
                 named_party=True;names.append(content)
-            elif i==0 and not re.search(r'\b(?:representante|signatario|testemunha|responsavel|cargo)\b',key):
+            elif i==0 and not re.search(r'\b(?:representantes?|signatarios?|testemunhas?|responsave(?:l|is)|cargos?)\b',key):
                 unstructured_party=label+': '+content.strip()
         elif re.match(r'^(?:prazo|observacao|nota|data|vigencia|referencia|codigo)\b',key) or re.search(r'\b(?:historico|antig[oa]|revogad[oa]|substituid[oa])\b|\banterior\s*$',key):continue
         elif re.match(r'^cargo\b',key):approvals.append((3,content))
