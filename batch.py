@@ -168,7 +168,8 @@ def text_field_value(text,field_key,document_version=None):
     fields=list(re.finditer(pattern,text,re.I))
     if not fields:return substantive_text(text)
     prefix=text[:fields[0].start()]
-    current_version=norm(str(document_version)).removeprefix('v') if document_version is not None else None
+    known_version=re.fullmatch(r'v?\s*(\d+(?:\.\d+)*)',norm(str(document_version)))
+    current_version=known_version.group(1) if known_version else None
     names=[];trade_names=[];identifiers=[];approvals=[];named_party=False;unstructured_party=None
     if substantive_text(prefix) is not None:approvals.append((0,prefix))
     for i,field in enumerate(fields):
@@ -176,9 +177,13 @@ def text_field_value(text,field_key,document_version=None):
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
         key=norm(label)
         key_words=re.sub(r'[^\w\s]',' ',key)
-        tagged_versions=re.findall(r'\b(?:versao\s+v?\s*|v)(\d+(?:\.\d+)*)\b',key)
-        version_outside=bool(current_version and tagged_versions and current_version not in tagged_versions)
-        prior_role_version=re.search(r'\b(?:aprovador(?:a|es|as)?|responsave(?:l|is)|autoridades?)\s+anterior(?:es|mente)?\b',key_words) and tagged_versions and not(current_version and current_version in tagged_versions)
+        tagged_versions=re.findall(r'\b(?:versao\s+v?\s*|v\s*)(\d+(?:\.\d+)*)\b',key)
+        # Only compare historical captions scoped to this document. A version
+        # on another owned object, or an unknown document version, is no proof
+        # that an approval requirement is obsolete.
+        document_scope=not re.search(r'\b(?:d[ao]s?|de)\s+(?!(?:contrato|minuta|documento|instrumento|assinatura|celebracao|formalizacao)s?\b)\w+',key)
+        version_outside=bool(document_scope and current_version and tagged_versions and current_version not in tagged_versions)
+        phase_required=re.search(r'\b(?:pre\s*|(?:antes|anterior(?:mente)?|previamente|previa)\s+(?:a(?:o|s|os)?|d[ao]s?)\s+)(?:assinatura|celebracao|formalizacao)\b',key_words)
         identifier_label=re.sub(r'\(\s*(?:matriz|filial)\s*\)|\[\s*(?:matriz|filial)\s*\]','',label,flags=re.I).strip()
         if re.fullmatch(identifier_labels,identifier_label,re.I):identifiers.append((identifier_label.split()[0].upper(),content))
         elif re.match(r'^(?:cnpj|cpf)\b',key):continue
@@ -189,10 +194,9 @@ def text_field_value(text,field_key,document_version=None):
                 (trade_names if re.fullmatch(r'nome\s+(?:fantasia|comercial)',key) else names).append(content)
             elif i==0 and not re.search(r'\b(?:representantes?|signatarios?|testemunhas?|responsave(?:l|is)|cargos?)\b',key):
                 unstructured_party=label+': '+content.strip()
-        elif version_outside:continue
         elif re.match(r'^(?:prazo|observacao|nota|data|vigencia|referencia|codigo)\b',key):continue
         elif re.search(r'\b(?:historic[oa]s?|antig[oa]s?|revogad[oa]s?|substituid[oa]s?)\b',key):continue
-        elif re.search(r'\banterior(?:es|mente)?\b(?!\s+a(?:o|s|os)?\b)',key_words) and (prior_role_version or not re.search(r'\bpre\s*(?:assinatura|celebracao|formalizacao)\b',key_words)):continue
+        elif re.search(r'\banterior(?:es|mente)?\b',key_words) and (version_outside or not phase_required):continue
         elif re.match(r'^cargo\b',key):approvals.append((3,content))
         elif re.match(r'^responsave(?:l|is)\b',key):approvals.append((2,content))
         elif re.search(r'\b(?:aprovador(?:es)?|autoridade(?:s)?|aprovac(?:ao|oes))\b',key):approvals.append((0,content))

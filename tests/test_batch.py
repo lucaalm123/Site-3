@@ -281,7 +281,7 @@ class BatchTests(unittest.TestCase):
     def test_historical_approver_keeps_its_role_with_version_qualifier(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
-        for label in ['Aprovador anterior (versão v2)','Aprovador anterior [v2]','Aprovadores anteriores (v2)','Aprovadores antigos (v2)','Aprovador anterior (versão v2, pré-assinatura)','Aprovadora anterior (v2, pré-assinatura)']:
+        for label in ['Aprovador anterior (versão v2)','Aprovador anterior [v2]','Aprovadores anteriores (v2)','Aprovadores antigos (v2)','Aprovador anterior (versão v2, pré-assinatura)','Aprovador anterior (v 2, pré-assinatura)','Aprovadora anterior (v2, pré-assinatura)']:
             with self.subTest(label=label):
                 segment['text']='Cláusula 7 - Aprovação exigida: '+label+': Conselho; Aprovador: Diretoria jurídica'
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Diretoria jurídica')
@@ -289,7 +289,7 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(batch.text_field_value('Aprovação anterior (versão v3, pré-assinatura): Conselho','approval'),'Conselho')
 
     def test_pre_signature_qualifier_does_not_mark_requirement_as_history(self):
-        for phase in ['pré-assinatura','pré assinatura','pré-celebração','pré-formalização','pré‑assinatura','pré–assinatura']:
+        for phase in ['pré-assinatura','pré assinatura','pré-celebração','pré-formalização','pré‑assinatura','pré–assinatura','antes da assinatura','prévia à assinatura']:
             with self.subTest(phase=phase):
                 value=batch.text_field_value('Aprovador: Diretoria jurídica; Aprovação anterior ('+phase+'): Conselho','approval')
                 self.assertIn('Conselho',value)
@@ -304,6 +304,16 @@ class BatchTests(unittest.TestCase):
         for current in ['v2','v3','v4']:
             text='Aprovador: Diretoria jurídica; Aprovador anterior (versão '+current+', pré-assinatura): Conselho'
             self.assertIn('Conselho',batch.text_field_value(text,'approval',current))
+
+    def test_unknown_or_other_object_version_does_not_discard_requirement(self):
+        for version in [None,'não identificada','', 'v3']:
+            for caption in ['Aprovação do Anexo (v2)','Aprovador anterior do Anexo (v2, pré-assinatura)']:
+                with self.subTest(version=version,caption=caption):
+                    text='Aprovador: Diretoria jurídica; '+caption+': Conselho'
+                    self.assertIn('Conselho',batch.text_field_value(text,'approval',version))
+        for version in [None,'não identificada','']:
+            text='Aprovador: Diretoria jurídica; Aprovação (v2): Conselho'
+            self.assertIn('Conselho',batch.text_field_value(text,'approval',version))
 
     def test_approval_metadata_is_not_an_additional_approver(self):
         d=self.nimbo();s=batch.get_state(self.sid)
