@@ -17,7 +17,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from documents import extract_document, MAX_FILE
+from documents import extract_document, MAX_FILE, DocumentLimitError
 
 STATE_DIR = Path(os.environ.get('VERTICE_STATE_DIR',str(Path.home()/'.local/state/vertice')))
 STATE_DIR.mkdir(parents=True,exist_ok=True)
@@ -110,6 +110,8 @@ def upload(state, data):
     error = None
     try:
         segments = extract_document(name,raw)
+    except DocumentLimitError:
+        raise
     except Exception:
         segments,error = [],'Documento ilegível'
     if not segments:

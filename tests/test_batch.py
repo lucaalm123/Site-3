@@ -1,8 +1,10 @@
 import base64
 import copy
+import io
 import tempfile
 import sqlite3
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 from unittest.mock import Mock
@@ -38,6 +40,19 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(docs['NIM-047']['cells']['retention']['analysis']['expected'],'30 dias')
         self.assertEqual(len([d for d in docs.values() if d['error']]),1)
         self.assertNotIn('raw_b64',s['documents'][0])
+
+    def test_oversized_docx_does_not_occupy_a_slot_before_split_uploads(self):
+        def content(count):
+            buffer=io.BytesIO()
+            xml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+('<w:p><w:r><w:t>Linha</w:t></w:r></w:p>'*count)+'</w:body></w:document>'
+            with zipfile.ZipFile(buffer,'w') as archive:archive.writestr('word/document.xml',xml)
+            return base64.b64encode(buffer.getvalue()).decode()
+        with self.assertRaisesRegex(ValueError,'1000'):batch.mutate(self.sid,'upload',{'name':'extenso.docx','content_b64':content(1001)})
+        self.assertEqual(batch.get_state(self.sid)['documents'],[])
+        for count in (1000,1):batch.mutate(self.sid,'upload',{'name':f'parte-{count}.docx','content_b64':content(count)})
+        docs=batch.get_state(self.sid)['documents']
+        self.assertEqual(sum(len(doc['segments']) for doc in docs),1001)
+        self.assertFalse(any(doc['error'] for doc in docs))
         self.assertEqual(batch.get_state('b'*32)['documents'],[])
 
     def test_literal_citation_rejects_missing_quote_in_pointed_version(self):
