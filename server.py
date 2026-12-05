@@ -8,7 +8,7 @@ import threading
 import socket
 import uuid
 import time
-from collections import deque
+from collections import deque, OrderedDict
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,17 +23,21 @@ DB = STATE_DIR / 'history.sqlite3'
 LOCK = threading.RLock()
 EXECUTION_SLOTS = threading.BoundedSemaphore(2)
 RATE_LOCK = threading.Lock()
-ACTION_TIMES = deque()
+ACTION_TIMES = OrderedDict()
 
 
-def admit_action():
+def admit_action(session_id):
     with RATE_LOCK:
         now = time.monotonic()
-        while ACTION_TIMES and ACTION_TIMES[0] < now - 60:
-            ACTION_TIMES.popleft()
-        if len(ACTION_TIMES) >= 40:
+        times = ACTION_TIMES.setdefault(session_id, deque())
+        ACTION_TIMES.move_to_end(session_id)
+        while len(ACTION_TIMES) > 1000:
+            ACTION_TIMES.popitem(last=False)
+        while times and times[0] < now - 60:
+            times.popleft()
+        if len(times) >= 20:
             return False
-        ACTION_TIMES.append(now)
+        times.append(now)
         return True
 
 
@@ -134,8 +138,6 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            if not admit_action():
-                return self.send(429,{'error':'Limite temporário de demonstração. Aguarde um minuto.'})
             raw_length = self.headers.get('Content-Length','0')
             if not raw_length.isdecimal() or self.headers.get('Transfer-Encoding'):
                 return self.send(400,{'error':'Comprimento de corpo inválido'})
@@ -143,6 +145,8 @@ class Handler(BaseHTTPRequestHandler):
             if length > 4096:
                 return self.send(413,{'error':'Pedido muito grande'})
             data = json.loads(self.rfile.read(length) or '{}')
+            if not isinstance(data,dict):
+                raise ValueError('O corpo deve ser um objeto JSON')
             if self.path == '/api/reset':
                 # A reset forks a new demonstration, preserving the previous audit.
                 return self.send(200,{'session_id':uuid.uuid4().hex,'runs':[],'events':[]})
@@ -150,6 +154,10 @@ class Handler(BaseHTTPRequestHandler):
                 sid = data.get('session_id','')
                 if not isinstance(sid,str) or not re_session(sid):
                     raise ValueError('Sessão inválida; reinicie a demo')
+                if data.get('scenario','A') not in ('A','B','different_id','message_only','conflict','ai_failure'):
+                    raise ValueError('Cenário desconhecido')
+                if not admit_action(sid):
+                    return self.send(429,{'error':'Limite temporário desta sessão. Aguarde um minuto.'})
                 if not EXECUTION_SLOTS.acquire(blocking=False):
                     return self.send(429,{'error':'Modelo ocupado. Tente novamente após a rodada atual.'})
                 try:
