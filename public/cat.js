@@ -10,6 +10,8 @@ const preference = matchMedia('(prefers-reduced-motion: reduce)');
 
 class VerticeGato extends HTMLElement {
   static observedAttributes = ['pose','data-loop','data-playing'];
+  frames = new Map();
+  revision = 0;
   connectedCallback() {
     if (!this.image) {
       this.image = document.createElement('img');
@@ -22,31 +24,60 @@ class VerticeGato extends HTMLElement {
   disconnectedCallback() {
     preference.removeEventListener('change',this.update);
     clearTimeout(this.timer);
+    this.revision++;
   }
   attributeChangedCallback() {
     if (this.isConnected && this.image) this.update();
   }
   play() { this.setAttribute('data-playing','on'); }
   pause() { this.setAttribute('data-playing','off'); }
+  loadFrame(name) {
+    if (!this.frames.has(name)) {
+      const image = new Image();
+      image.alt = '';
+      image.decoding = 'async';
+      image.src = frameURL(name);
+      const ready = image.decode().then(() => image);
+      ready.catch(() => this.frames.delete(name));
+      this.frames.set(name,{image,ready});
+    }
+    return this.frames.get(name);
+  }
+  showFrame(image) {
+    if (this.image === image) return;
+    this.image.replaceWith(image);
+    this.image = image;
+  }
   update = () => {
     clearTimeout(this.timer);
+    const revision = ++this.revision;
     const pose = poses[this.getAttribute('pose')] || poses.andar;
-    let frameIndex = 0;
-    const advance = () => {
-      this.image.src = frameURL(pose.frames[frameIndex]);
-      if (preference.matches || this.dataset.playing === 'off') return;
-      const delay = pose.durations[frameIndex];
-      frameIndex++;
-      if (frameIndex === pose.frames.length) {
-        if (!this.hasAttribute('data-loop')) {
-          this.timer = setTimeout(() => { this.image.src = frameURL(pose.frames[0]); },delay);
-          return;
+    this.showFrame(this.loadFrame(pose.frames[0]).image);
+    if (preference.matches || this.dataset.playing === 'off') return;
+    // Decode before timing; reuse the actual Image nodes even with no-store.
+    const loaded = [...new Set(pose.frames)].map(name => this.loadFrame(name).ready);
+    Promise.all(loaded).then(() => {
+      if (revision !== this.revision || !this.isConnected) return;
+      let frameIndex = 0;
+      const advance = () => {
+        this.showFrame(this.frames.get(pose.frames[frameIndex]).image);
+        const delay = pose.durations[frameIndex];
+        frameIndex++;
+        if (frameIndex === pose.frames.length) {
+          if (!this.hasAttribute('data-loop')) {
+            this.timer = setTimeout(() => {
+              this.showFrame(this.frames.get(pose.frames[0]).image);
+            },delay);
+            return;
+          }
+          frameIndex = 0;
         }
-        frameIndex = 0;
-      }
-      this.timer = setTimeout(advance,delay);
-    };
-    advance();
+        this.timer = setTimeout(advance,delay);
+      };
+      advance();
+    }).catch(() => {
+      // Keep the first frame static if a decorative animation cannot load.
+    });
   };
 }
 if (!customElements.get('vertice-gato')) customElements.define('vertice-gato',VerticeGato);
