@@ -269,14 +269,15 @@ class BatchTests(unittest.TestCase):
     def test_historical_approver_keeps_its_role_with_version_qualifier(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
-        for label in ['Aprovador anterior (versão v2)','Aprovador anterior [v2]','Aprovadores anteriores (v2)','Aprovadores antigos (v2)']:
+        for label in ['Aprovador anterior (versão v2)','Aprovador anterior [v2]','Aprovadores anteriores (v2)','Aprovadores antigos (v2)','Aprovador anterior (versão v2, pré-assinatura)','Aprovadora anterior (v2, pré-assinatura)']:
             with self.subTest(label=label):
                 segment['text']='Cláusula 7 - Aprovação exigida: '+label+': Conselho; Aprovador: Diretoria jurídica'
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Diretoria jurídica')
         self.assertEqual(batch.text_field_value('Aprovação anterior (à assinatura): Conselho','approval'),'Conselho')
+        self.assertEqual(batch.text_field_value('Aprovação anterior (versão v3, pré-assinatura): Conselho','approval'),'Conselho')
 
     def test_pre_signature_qualifier_does_not_mark_requirement_as_history(self):
-        for phase in ['pré-assinatura','pré assinatura','pré-celebração','pré-formalização']:
+        for phase in ['pré-assinatura','pré assinatura','pré-celebração','pré-formalização','pré‑assinatura','pré–assinatura']:
             with self.subTest(phase=phase):
                 value=batch.text_field_value('Aprovador: Diretoria jurídica; Aprovação anterior ('+phase+'): Conselho','approval')
                 self.assertIn('Conselho',value)

@@ -171,6 +171,8 @@ def text_field_value(text,field_key):
         label=next(v for v in field.groups() if v is not None).strip()
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
         key=norm(label)
+        key_words=re.sub(r'[^\w\s]',' ',key)
+        prior_role_version=re.search(r'\b(?:aprovador(?:a|es|as)?|responsave(?:l|is)|autoridades?)\s+anterior(?:es|mente)?\b',key_words) and re.search(r'\b(?:versao|v\s*\d+)\b',key_words)
         identifier_label=re.sub(r'\(\s*(?:matriz|filial)\s*\)|\[\s*(?:matriz|filial)\s*\]','',label,flags=re.I).strip()
         if re.fullmatch(identifier_labels,identifier_label,re.I):identifiers.append((identifier_label.split()[0].upper(),content))
         elif re.match(r'^(?:cnpj|cpf)\b',key):continue
@@ -182,7 +184,7 @@ def text_field_value(text,field_key):
                 unstructured_party=label+': '+content.strip()
         elif re.match(r'^(?:prazo|observacao|nota|data|vigencia|referencia|codigo)\b',key):continue
         elif re.search(r'\b(?:historic[oa]s?|antig[oa]s?|revogad[oa]s?|substituid[oa]s?)\b',key):continue
-        elif re.search(r'\banterior(?:es|mente)?\b(?!\s+a(?:o|s|os)?\b)',re.sub(r'[^\w\s]',' ',key)) and not re.search(r'\bpre[\s-]*(?:assinatura|celebracao|formalizacao)\b',key):continue
+        elif re.search(r'\banterior(?:es|mente)?\b(?!\s+a(?:o|s|os)?\b)',key_words) and (prior_role_version or not re.search(r'\bpre\s*(?:assinatura|celebracao|formalizacao)\b',key_words)):continue
         elif re.match(r'^cargo\b',key):approvals.append((3,content))
         elif re.match(r'^responsave(?:l|is)\b',key):approvals.append((2,content))
         elif re.search(r'\b(?:aprovador(?:es)?|autoridade(?:s)?|aprovac(?:ao|oes))\b',key):approvals.append((0,content))
