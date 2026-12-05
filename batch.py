@@ -150,12 +150,23 @@ def text_field_value(text,field_key):
     pattern=patterns.get(field_key)
     fields=list(re.finditer(pattern,text,re.I)) if pattern else []
     if not fields:return substantive_text(text)
-    names=[text[:fields[0].start()]];identifiers=[]
+    prefix=text[:fields[0].start()]
+    names=[prefix];identifiers=[];explicit_approvers=[]
     for i,field in enumerate(fields):
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
         if norm(field.group(1)) in {'cnpj','cpf'}:
             identifiers.append((field.group(1).upper(),content))
-        else:names.append(content)
+        else:
+            names.append(content)
+            if norm(field.group(1)) in {'aprovador','autoridade'}:explicit_approvers.append(content)
+    if field_key=='approval':
+        # A named approver is stronger than an unrelated responsible person.
+        # Preserve all explicit requirements rather than silently picking one.
+        if explicit_approvers:
+            if any(substantive_text(v) is None for v in explicit_approvers):return None
+            names=[prefix,*explicit_approvers]
+        values=list(dict.fromkeys(v for name in names if (v:=substantive_text(name)) is not None))
+        return '; '.join(values) if values else None
     for name in names:
         value=substantive_text(name)
         if value is not None:return value

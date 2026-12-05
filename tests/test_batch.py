@@ -151,6 +151,15 @@ class BatchTests(unittest.TestCase):
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[-1])
                 self.assertEqual(a['status'],expected)
 
+    def test_explicit_approver_is_not_replaced_by_responsible_person(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        cases=[('Responsável: Diretoria jurídica; Aprovador: Conselho de administração','Divergência'),('Aprovador: Diretoria jurídica; Responsável: Conselho de administração','Conforme'),('Responsável: Diretoria jurídica; Aprovador: ____','Não localizado na minuta'),('Aprovador: Diretoria jurídica; Aprovador: Conselho de administração','Divergência')]
+        for fields,expected in cases:
+            with self.subTest(fields=fields):
+                segment['text']='Cláusula 7 - Aprovação exigida: '+fields
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],expected)
+
     def test_cannot_accept_candidate_after_its_source_is_revoked(self):
         d=self.nimbo();self.review(d)
         batch.mutate(self.sid,'source',{'action':'update'});batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})
