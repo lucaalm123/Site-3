@@ -151,7 +151,9 @@ def text_field_value(text,field_key):
     metadata_labels=r'representantes?|signat[aá]rios?|testemunhas?|respons[aá]ve(?:l|is)|cargos?|endere[cç]os?|telefones?|e-?mails?|contatos?|ceps?'
     # Match a qualified metadata caption before any name alias inside it.
     # Do not consume a following CNPJ/CPF caption as part of a company name.
-    metadata_inline=rf'(?:(?:nome|CNPJ|CPF)\s+(?:\w+\s+){{1,4}})?(?:{metadata_labels})\b(?:(?!\b(?:CNPJ|CPF)\b)[^:;]){{0,80}}'
+    metadata_owner=rf'\s+(?:[^:;]{{1,60}}\s+)?(?:d[ao]s?|pel[ao]s?)\s+(?:{name_labels})'
+    metadata_tail=rf'(?:(?!\b(?:{name_labels}|CNPJ|CPF)\s*:)[^:;]){{0,80}}'
+    metadata_inline=rf'(?:(?:nome|CNPJ|CPF)\s+(?:\w+\s+){{1,4}})?(?:{metadata_labels})\b(?:{metadata_owner}|{metadata_tail})'
     identifier_labels=r'(?:CNPJ|CPF)(?:\s+d[ao]s?\s+(?:contratada|contratante|contraparte|empresa|parte))?'
     identifier_inline=r'(?:CNPJ|CPF)\b(?:(?!\b(?:CNPJ|CPF)\b)[^:;]){0,80}'
     inline=metadata_inline+'|'+identifier_inline+'|'+name_labels if field_key=='counterparty' else 'CNPJ|CPF'

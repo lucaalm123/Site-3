@@ -225,6 +225,11 @@ class BatchTests(unittest.TestCase):
             with self.subTest(value=value):self.assertIsNone(batch.text_field_value(value,'counterparty'))
         self.assertEqual(batch.text_field_value('CNPJ da Contratada: 12.345.678/0001-90','counterparty'),'CNPJ: 12.345.678/0001-90')
 
+    def test_metadata_word_in_company_name_does_not_absorb_next_name_field(self):
+        for company in ['Contato Serviços Ltda','Representante Comercial Ltda','Responsável Soluções Ltda']:
+            with self.subTest(company=company):
+                self.assertEqual(batch.text_field_value('Razão social: '+company+' Nome fantasia: Contato Digital','counterparty'),company)
+
     def test_approval_history_does_not_replace_current_requirement(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
