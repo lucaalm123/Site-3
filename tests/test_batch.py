@@ -197,6 +197,20 @@ class BatchTests(unittest.TestCase):
         segment['text']='Cláusula 1 - Contraparte: CNPJ: 12.345.678/0001-90; Endereço: Rua Exemplo, 10'
         a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'CNPJ: 12.345.678/0001-90');self.assertEqual(a['minuta']['text'],segment['text'])
 
+    def test_representative_does_not_identify_unnamed_party(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
+        for fields in ['Razão social: ____; Representante legal: Ana Silva','Representante legal: Ana Silva; Razão social: ____','Representante legal: Ana Silva']:
+            with self.subTest(fields=fields):
+                segment['text']='Cláusula 1 - Contraparte: '+fields
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
+
+    def test_name_after_identifier_does_not_require_semicolon(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
+        segment['text']='Cláusula 1 - Contraparte: CNPJ: ____ Razão social: Nimbo Serviços'
+        a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Nimbo Serviços')
+
     def test_cannot_accept_candidate_after_its_source_is_revoked(self):
         d=self.nimbo();self.review(d)
         batch.mutate(self.sid,'source',{'action':'update'});batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})

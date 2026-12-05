@@ -147,12 +147,13 @@ def text_field_value(text,field_key):
     if field_key not in {'counterparty','approval'}:return substantive_text(text)
     # Parse subfields before interpreting their role; do not discard an unknown
     # requirement just because a recognized approver also appears in the clause.
-    pattern=r'^\s*(?P<first>[^:;]{1,80})\s*:|;\s*(?P<other>[^:;]{1,80})\s*:|(?<!\w)(?P<identifier>CNPJ|CPF)\s*:'
+    name_labels=r'raz[aã]o\s+social|denomina[cç][aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+(?:contraparte|empresa|parte)))?'
+    inline=name_labels+'|CNPJ|CPF' if field_key=='counterparty' else 'CNPJ|CPF'
+    pattern=rf'^\s*(?P<first>[^:;]{{1,80}})\s*:|;\s*(?P<other>[^:;]{{1,80}})\s*:|(?<!\w)(?P<inline>{inline})\s*:'
     fields=list(re.finditer(pattern,text,re.I))
     if not fields:return substantive_text(text)
     prefix=text[:fields[0].start()]
-    names=[prefix];identifiers=[];approvals=[]
-    name_labels=r'raz[aã]o\s+social|denomina[cç][aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+(?:contraparte|empresa|parte)))?'
+    names=[prefix];identifiers=[];approvals=[];named_party=False;unstructured_party=None
     if substantive_text(prefix) is not None:approvals.append((0,prefix))
     for i,field in enumerate(fields):
         label=next(v for v in field.groups() if v is not None).strip()
@@ -161,7 +162,10 @@ def text_field_value(text,field_key):
         if key in {'cnpj','cpf'}:identifiers.append((label.upper(),content))
         elif re.match(r'^(?:endereco|telefone|e-?mail|contato|cep)\b',key):continue
         elif field_key=='counterparty':
-            names.append(content if re.fullmatch(name_labels,label,re.I) else label+': '+content.strip())
+            if re.fullmatch(name_labels,label,re.I):
+                named_party=True;names.append(content)
+            elif i==0 and not re.search(r'\b(?:representante|signatario|testemunha|responsavel|cargo)\b',key):
+                unstructured_party=label+': '+content.strip()
         elif re.match(r'^cargo\b',key):approvals.append((3,content))
         elif re.match(r'^responsave(?:l|is)\b',key):approvals.append((2,content))
         elif re.search(r'\b(?:aprovador(?:es)?|autoridade(?:s)?|aprovac(?:ao|oes))\b',key):approvals.append((0,content))
@@ -179,6 +183,7 @@ def text_field_value(text,field_key):
             if value is None:return None
             values.setdefault(norm(value),value)
         return '; '.join(values.values())
+    if not named_party and unstructured_party is not None:names.append(unstructured_party)
     for name in names:
         value=substantive_text(name)
         if value is not None:return value
