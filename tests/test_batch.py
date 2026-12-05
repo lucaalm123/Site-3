@@ -168,6 +168,26 @@ class BatchTests(unittest.TestCase):
                 segment['text']='Cláusula 1 - Contraparte: '+fields
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
 
+    def test_complementary_role_does_not_replace_declared_approval(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        for fields in ['Diretoria jurídica; Cargo: Advogado','Responsável: Diretoria jurídica; Cargo: Advogado']:
+            with self.subTest(fields=fields):
+                segment['text']='Cláusula 7 - Aprovação exigida: '+fields
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Conforme')
+
+    def test_equivalent_authorities_are_not_contradictory(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        segment['text']='Cláusula 7 - Aprovação exigida: Aprovador: Diretoria jurídica; Autoridade: DIRETORIA JURIDICA'
+        a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Diretoria jurídica')
+
+    def test_party_identifier_is_bounded_before_other_metadata(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
+        segment['text']='Cláusula 1 - Contraparte: CNPJ: 12.345.678/0001-90; Endereço: Rua Exemplo, 10'
+        a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'CNPJ: 12.345.678/0001-90');self.assertEqual(a['minuta']['text'],segment['text'])
+
     def test_cannot_accept_candidate_after_its_source_is_revoked(self):
         d=self.nimbo();self.review(d)
         batch.mutate(self.sid,'source',{'action':'update'});batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})

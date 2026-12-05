@@ -145,29 +145,35 @@ def substantive_text(value):
 
 def text_field_value(text,field_key):
     patterns={
-        'counterparty':r'(?<!\w)(raz[aã]o\s+social|denomina[cç][aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+(?:contraparte|empresa|parte)))?|CNPJ|CPF)\s*:',
-        'approval':r'(?<!\w)(respons[aá]vel|aprovador|autoridade|cargo)\s*:',
+        'counterparty':r'raz[aã]o\s+social|denomina[cç][aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+(?:contraparte|empresa|parte)))?|CNPJ|CPF',
+        'approval':r'respons[aá]vel|aprovador|autoridade|cargo',
     }
-    pattern=patterns.get(field_key)
-    fields=list(re.finditer(pattern,text,re.I)) if pattern else []
+    known=patterns.get(field_key)
+    if not known:return substantive_text(text)
+    # Every semicolon-delimited subfield ends the previous one, including
+    # metadata that is not an answer. Unknown colons inside a value stay intact.
+    pattern=rf'(?<!\w)(?P<known>{known})\s*:|;\s*(?P<other>[^:;]{{1,80}})\s*:'
+    fields=list(re.finditer(pattern,text,re.I))
     if not fields:return substantive_text(text)
     prefix=text[:fields[0].start()]
-    names=[prefix];identifiers=[];explicit_approvers=[]
+    names=[prefix];identifiers=[];approvals=[]
+    priorities={'aprovador':0,'autoridade':0,'responsavel':2,'cargo':3}
+    if substantive_text(prefix) is not None:approvals.append((1,prefix))
     for i,field in enumerate(fields):
+        label=(field.group('known') or field.group('other')).strip()
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
-        if norm(field.group(1)) in {'cnpj','cpf'}:
-            identifiers.append((field.group(1).upper(),content))
-        else:
-            names.append(content)
-            if norm(field.group(1)) in {'aprovador','autoridade'}:explicit_approvers.append(content)
+        if norm(label) in {'cnpj','cpf'}:identifiers.append((label.upper(),content))
+        elif field_key=='approval' and norm(label) in priorities:approvals.append((priorities[norm(label)],content))
+        elif field_key=='counterparty' and re.fullmatch(known,label,re.I):names.append(content)
     if field_key=='approval':
-        # A named approver is stronger than an unrelated responsible person.
-        # Preserve all explicit requirements rather than silently picking one.
-        if explicit_approvers:
-            if any(substantive_text(v) is None for v in explicit_approvers):return None
-            names=[prefix,*explicit_approvers]
-        values=list(dict.fromkeys(v for name in names if (v:=substantive_text(name)) is not None))
-        return '; '.join(values) if values else None
+        if not approvals:return None
+        rank=min(p for p,_ in approvals);values={}
+        for priority,content in approvals:
+            if priority!=rank:continue
+            value=substantive_text(content)
+            if value is None:return None
+            values.setdefault(norm(value),value)
+        return '; '.join(values.values())
     for name in names:
         value=substantive_text(name)
         if value is not None:return value
