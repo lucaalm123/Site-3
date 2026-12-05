@@ -96,3 +96,9 @@ No caso Nimbo, o modelo real extrai ID, versão vigente, decisões formais e raz
 O seletor permite criar lotes isolados e reabrir os anteriores sem excluir seus documentos ou decisões. Cada lote tem contexto, modelos e Decision Memory próprios nesta demo; não há sincronização institucional entre lotes ou recuperação por conta de usuário. As credenciais ficam no navegador e são enviadas em header, nunca na URL; perder os dados do navegador perde esse acesso.
 
 A extração determinística lê campos rotulados com dois-pontos (por exemplo, `Valor: R$ 95.000,00`); não confunde `Valor da garantia` com `Valor`. Não prometemos interpretação semântica de prosa jurídica arbitrária ou reconstrução visual de PDF/DOCX.
+
+## Identidade oficial atual
+
+A landing usa a apresentação completa do pacote `Vertice_AWS_Design_System.zip` fornecido por Luck como base, incluindo tipografia, capítulos, pesquisa, controles e mascote. Os quadros oficiais ficam em `public/assets/gato/`; o design system está em `/design-system/index.html`. Entrada e workspace estendem a mesma paleta creme, rosa, vermelho, azul e marrom, sem o tema verde ou o mascote anterior. Os botões Entrar levam ao workspace funcional; a infraestrutura AWS existente foi preservada.
+
+O seletor de arquivos informa cancelamento, rejeição/erro e salvamento confirmado em região acessível. A seleção por termos informa separadamente modelo não provisionado, biblioteca ausente, falha ao carregar/executar, resposta inválida ou citações não literais. Nenhum desses estados altera contratos ou significa ausência de decisão judicial.
