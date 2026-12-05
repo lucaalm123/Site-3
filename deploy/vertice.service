@@ -1,0 +1,22 @@
+[Unit]
+Description=Vertice BLIS II synthetic legal review demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/vertice
+Environment=HOME=/home/ubuntu
+Environment=VERTICE_STATE_DIR=/var/lib/vertice
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/vertice/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

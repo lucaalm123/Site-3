@@ -1,5 +1,9 @@
 # Vértice · demo BLIS II
 
+**Demo pública:** https://d1nmd5saofxc2l.cloudfront.net/ · [Revisão em lote](https://d1nmd5saofxc2l.cloudfront.net/batch) · [Pitch](https://d1nmd5saofxc2l.cloudfront.net/pitch) · [Deck PDF — quatro slides](https://d1nmd5saofxc2l.cloudfront.net/vertice-pitch.pdf).
+
+Somente dados fictícios. Operação AWS e persistência: [DEPLOY.md](DEPLOY.md).
+
 ## Revisão em lote e Lexi animada
 
 Abra `/batch` pela navegação do caso Nimbo. A Lexi usa PNG transparente derivado do gato autoral em JPEG: deslocamento horizontal breve, sombra discreta e alternativa instantânea com movimento reduzido. O JPEG original foi preservado.
@@ -68,7 +72,7 @@ DTAL, Flint e COGNICA são **inspirações**, não integrações ontológicas/SA
 
 ## Publicação e acessibilidade
 
-Servidor em `0.0.0.0:$PORT`, sem modo dev/build. Devin App é autenticado pela organização e **não equivale a acesso público da banca**; para banca externa use pacote/vídeo ou hospede este servidor em infraestrutura pública apropriada. O App depende da sessão não ser arquivada/encerrada. Sem service worker ou promessa offline.
+Servidor em `0.0.0.0:$PORT`, sem modo dev/build. A publicação pública usa CloudFront HTTPS e uma EC2 isolada, com systemd e SQLite em disco persistente; não depende da sessão Devin permanecer aberta. Depende dos recursos da conta AWS fornecida continuarem ativos. Não há SLA, backup automático, service worker ou promessa offline.
 
 Libre Caslon Display + DM Sans locais sob licenças OFL em `public/fonts`. Tokens no CSS; base 16px e metadados/controles compactos. Teclado, foco de modais, 390px, desktop e reduced motion são alvos da prova de interface. Resultados observados de interface são registrados em gravação após execução. A guia usa uma ação por etapa, evidência próxima da orientação e mensagens explícitas de estado. As referências de UX/ROI orientam testes futuros de sucesso da tarefa, tempo e retrabalho; seus percentuais não são resultados do Vértice.
 ### Explicação segura da IA
