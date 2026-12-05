@@ -172,7 +172,11 @@ def text_field_value(text,field_key):
         if value is not None:return value
     for label,identifier in identifiers:
         value=substantive_text(identifier)
-        if value is not None:return label+': '+value
+        if value is not None:
+            compact=re.sub(r'[\s./-]','',value).upper()
+            # Recognize the literal shape, not cadastral existence/check digits.
+            shape=r'[A-Z0-9]{12}\d{2}' if label=='CNPJ' else r'\d{11}'
+            if re.fullmatch(shape,compact):return label+': '+value
     return None
 
 

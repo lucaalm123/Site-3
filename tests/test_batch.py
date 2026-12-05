@@ -160,6 +160,14 @@ class BatchTests(unittest.TestCase):
                 segment['text']='Cláusula 7 - Aprovação exigida: '+fields
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],expected)
 
+    def test_empty_party_identifiers_are_not_names(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
+        for fields in ['CNPJ: A definir','CNPJ: 123','CPF: Não informado','Razão social: ____; CNPJ: A definir']:
+            with self.subTest(fields=fields):
+                segment['text']='Cláusula 1 - Contraparte: '+fields
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
+
     def test_cannot_accept_candidate_after_its_source_is_revoked(self):
         d=self.nimbo();self.review(d)
         batch.mutate(self.sid,'source',{'action':'update'});batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})
