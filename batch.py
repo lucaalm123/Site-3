@@ -174,10 +174,14 @@ def atoms(state):
     return result
 
 
-def applicable(atom, document, key):
-    return (atom['permitted'] and atom['authorized'] and atom['question_key']==key and atom['valid_from']<=AS_OF
-            and (not atom['valid_until'] or AS_OF<atom['valid_until']) and document['contract_id'] not in atom.get('exclude_ids',[])
+def in_scope(atom, document, key):
+    return (atom['question_key']==key and document['contract_id'] not in atom.get('exclude_ids',[])
             and all(atom.get(k,document[k])==document[k] for k in ('contract_id','contract_type','unit','jurisdiction')))
+
+
+def applicable(atom, document, key):
+    return (in_scope(atom,document,key) and atom['permitted'] and atom['authorized'] and atom['valid_from']<=AS_OF
+            and (not atom['valid_until'] or AS_OF<atom['valid_until']))
 
 
 def applicable_exception(exception,document,key,value):
@@ -212,7 +216,7 @@ def analyse_cell(state,document,question):
         return analysis
     consulted=[a for a in atoms(state) if a['question_key']==key]
     selected=[a for a in consulted if applicable(a,document,key)]
-    analysis['dependencies']=[a['id'] for a in consulted if a['id']=='ATOM-'+key.upper() or a.get('contract_id')==document['contract_id']]
+    analysis['dependencies']=[a['id'] for a in consulted if in_scope(a,document,key)]
     analysis['consulted_sources']=[{'id':a['id'],'version':a['version'],'used':a in selected,'reason':'Escopo, autoridade e vigência compatíveis.' if a in selected else 'Fora da permissão, vigência ou escopo do contrato.'} for a in consulted]
     analysis['standards']=copy.deepcopy(selected)
     if not selected:

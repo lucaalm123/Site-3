@@ -116,6 +116,12 @@ class BatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Reprocesse'):self.review(d,accept_candidate=True)
         s=batch.get_state(self.sid);self.assertEqual(len(s['decisions']),1)
 
+    def test_general_retention_change_does_not_flag_excluded_delta(self):
+        self.upload('DEL*.docx');self.process()
+        s=batch.mutate(self.sid,'source',{'action':'update'})
+        c=s['documents'][0]['cells']['retention']
+        self.assertFalse(c['context_updated']);self.assertEqual(set(c['analysis']['dependencies']),{'ATOM-DEL-A','ATOM-DEL-B'})
+
     def test_batch_read_credential_is_header_only_and_http_log_redacts_queries(self):
         import server
         handler=SimpleNamespace(path='/api/batch/state?session_id=not-the-credential',headers={'X-Batch-Session':self.sid},send=Mock())
