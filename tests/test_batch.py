@@ -217,6 +217,19 @@ class BatchTests(unittest.TestCase):
         segment['text']='Cláusula 7 - Aprovação exigida: Responsável: Conselho de administração; Histórico de aprovação: Diretoria jurídica'
         a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Divergência');self.assertEqual(a['value'],'Conselho de administração')
 
+    def test_named_contracting_party_after_empty_identifier(self):
+        for label in ['Contratada','Contratante','Contraparte']:
+            for separator in ['; ',' ']:
+                with self.subTest(label=label,separator=separator):
+                    self.assertEqual(batch.text_field_value('CNPJ: ____'+separator+label+': Nimbo Serviços','counterparty'),'Nimbo Serviços')
+
+    def test_pre_signature_approval_is_a_current_requirement(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        segment['text']='Cláusula 7 - Aprovação exigida: Aprovador: Diretoria jurídica; Aprovação anterior à assinatura: Conselho de administração'
+        a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Divergência');self.assertIn('Conselho de administração',a['value'])
+        self.assertEqual(batch.text_field_value('Aprovador anterior: Conselho; Aprovador: Diretoria jurídica','approval'),'Diretoria jurídica')
+
     def test_approval_metadata_is_not_an_additional_approver(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
