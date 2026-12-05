@@ -59,7 +59,10 @@ def state_response(state):
 def prune_empty(db):
     # Only unused drafts expire. Uploaded files, reviews and custom settings stay.
     cutoff=(datetime.now(timezone.utc)-timedelta(hours=24)).isoformat()
-    db.execute("DELETE FROM workspaces WHERE json_extract(payload,'$.created_at') < ? AND json_array_length(payload,'$.documents')=0 AND json_extract(payload,'$.reviews')='{}' AND json_extract(payload,'$.settings.monitor_enabled')=1 AND json_extract(payload,'$.settings.ai_enabled')=1 AND json_array_length(payload,'$.settings.watch_terms')=0",(cutoff,))
+    db.execute("DELETE FROM workspaces WHERE json_extract(payload,'$.created_at') < ? AND json_extract(payload,'$.activated_at') IS NULL AND json_array_length(payload,'$.documents')=0 AND json_extract(payload,'$.reviews')='{}' AND json_extract(payload,'$.settings.monitor_enabled')=1 AND json_extract(payload,'$.settings.ai_enabled')=1 AND json_array_length(payload,'$.settings.watch_terms')=0",(cutoff,))
+
+def activate(state):
+    if state['documents'] and not state.get('activated_at'):state['activated_at']=now()
 
 def extract(name,raw):
     if not 0<len(raw)<=MAX_FILE:raise ValueError('Arquivo vazio ou maior que 5 MB.')
@@ -146,6 +149,7 @@ def post(handler,path,data):
         current_id,_=auth(handler)
         if current_id!=identity:raise PermissionError('Entre novamente.')
         state=json.loads(db.execute('SELECT payload FROM workspaces WHERE id=?',(identity,)).fetchone()[0])
+        activate(state)  # Preserve legacy workspaces before their last file is removed.
         if path.endswith('/upload'):
             if len(state['documents'])>=20:raise ValueError('Limite de 20 arquivos por workspace.')
             doc=prepared['documents'][0]
@@ -171,6 +175,7 @@ def post(handler,path,data):
             for name,kind,text in [
                 ('politica-ficticia.txt','base','POLÍTICA FICTÍCIA — NIMBO\nContratos de prestação de serviços devem distinguir multa por atraso de multa por inadimplemento total.\nRescisão, limite de responsabilidade e confidencialidade exigem revisão jurídica.'),
                 ('minuta-ficticia-nimbo.txt','minuta','MINUTA FICTÍCIA — NIMBO / v3\nContrato de prestação de serviços entre a empresa fictícia Nimbo e sua contraparte fictícia.\nCláusula 8: multa por atraso no pagamento de 2%.\nCláusula 9: rescisão por inadimplemento total com multa compensatória de 10%.\nCláusula 10: responsabilidade contratual limitada ao valor do contrato.\nEste material é exclusivamente demonstrativo.')]:add_document(state,name,kind,text.encode(),example=True)
+        activate(state)
         payload=json.dumps(state,ensure_ascii=False)
         total=db.execute('SELECT COALESCE(SUM(LENGTH(payload)),0) FROM workspaces WHERE id!=?',(identity,)).fetchone()[0]
         if total+len(payload.encode())>200*1024*1024:raise ValueError('Armazenamento desta versão temporariamente cheio. Remova arquivos antes de enviar outros.')

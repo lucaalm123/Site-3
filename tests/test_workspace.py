@@ -116,6 +116,17 @@ class WorkspaceHTTPTests(unittest.TestCase):
             workspace.prune_empty(db)
             self.assertEqual({r[0] for r in db.execute('SELECT id FROM workspaces')},{'files','settings'})
 
+    def test_deleting_the_last_document_does_not_expire_a_used_workspace(self):
+        _,cookie=self.create('Já utilizado')
+        with workspace.connect() as db:
+            row=db.execute('SELECT id,payload FROM workspaces').fetchone();state=json.loads(row[1])
+            state['created_at']='2000-01-01T00:00:00+00:00'
+            db.execute('UPDATE workspaces SET payload=? WHERE id=?',(json.dumps(state),row[0]))
+        _,state,_=self.request('upload',self.document(),cookie)
+        self.assertEqual(self.request('delete',{'id':state['documents'][0]['id']},cookie)[0],200)
+        with workspace.connect() as db:workspace.prune_empty(db)
+        self.assertEqual(self.request('state',cookie=cookie)[0],200)
+
 
 class CourtEvidenceTests(unittest.TestCase):
     def source(self):return {'key':'test','title':'Terceira Turma','resource_url':'https://dadosabertos.web.stj.jus.br/example.json','url':'https://dadosabertos.web.stj.jus.br/group/jurisprudencia','available_at':'2026-11-13','license':'Fixture de teste'}
