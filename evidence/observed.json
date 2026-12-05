@@ -2,9 +2,9 @@
   "synthetic": true,
   "runs": [
     {
-      "run_id": "RUN-F04A354206",
+      "run_id": "RUN-B8461F769E",
       "scenario": "A",
-      "executed_at": "2026-12-05T15:48:08.440863+00:00",
+      "executed_at": "2026-12-05T16:01:41.788641+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "aplicável",
@@ -16,7 +16,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-F04A354206",
+        "snapshot_id": "RUN-B8461F769E",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -112,7 +112,7 @@
         "action": "Conferir a minuta e os anexos antes de qualquer assinatura."
       },
       "recommendation": "Pode seguir para conferência final",
-      "explanation": "A versão v3 do contrato NIM-047 está vigente e a versão v2 foi substituída. O sistema de contratos simulado confirmou que a versão v3 está vigente desde 05/12/2026 às 15h00.",
+      "explanation": "O contrato NIM-047 está vigente e a versão v3 está confirmada. Não há conflito ou ausência de aprovação formal. A diretora jurídica aprovou o contrato e encaminhou para a conferência final.",
       "evidence_ids": [
         "SYS-047",
         "EML-071"
@@ -121,14 +121,14 @@
       "model_audit": {
         "provider": "llama.cpp local CPU",
         "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "75cf43e0472929db71875565fbffa0d680dbbbfa4af79a86e8371dae85864262",
+        "context_sha256": "d0f7520ee3b9f2c8839f8573bee5b2e96dfb4a8c96f49490eb6ed727394c28a6",
         "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-F04A354206",
+          "snapshot_id": "RUN-B8461F769E",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -188,18 +188,18 @@
           }
         },
         "usage": {
-          "prompt_tokens": 947,
-          "completion_tokens": 103,
-          "total_tokens": 1050
+          "prompt_tokens": 970,
+          "completion_tokens": 93,
+          "total_tokens": 1063
         },
         "validated": true
       },
       "ai_error": null
     },
     {
-      "run_id": "RUN-862E7C9CD6",
+      "run_id": "RUN-95E0407C2D",
       "scenario": "B",
-      "executed_at": "2026-12-05T15:48:59.452794+00:00",
+      "executed_at": "2026-12-05T16:02:12.291752+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "divergente",
@@ -211,7 +211,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-862E7C9CD6",
+        "snapshot_id": "RUN-95E0407C2D",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -311,7 +311,7 @@
         "action": "Solicitar aprovação formal da v3 à diretora jurídica."
       },
       "recommendation": "Pedir aprovação da versão atual",
-      "explanation": "O sistema informa que a versão v3 está vigente desde 05/12/2026 às 15h00, mas a versão v2 foi substituída. O contrato deve ser aprovado com a versão v3 para garantir a integridade legal.",
+      "explanation": "A versão v3 do contrato está vigente no sistema, mas não foi aprovada formalmente. O sistema aponta para a versão v2 como a vigente, mas a diretora jurídica aprovou a versão v3. O conflito indica que ambas as versões coexistem, não há aprovação formal.",
       "evidence_ids": [
         "SYS-047",
         "EML-071"
@@ -320,14 +320,14 @@
       "model_audit": {
         "provider": "llama.cpp local CPU",
         "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "0a1243a51b6ce3c82bd4416f6c891c307fce7329de2fb6f0d23f7e109c2ecc8a",
+        "context_sha256": "81b73eb09aa56bfe1a6727c8a7caf30cbad8b6532b232b659fe3fde5a6a40672",
         "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-862E7C9CD6",
+          "snapshot_id": "RUN-95E0407C2D",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -389,18 +389,18 @@
           }
         },
         "usage": {
-          "prompt_tokens": 971,
-          "completion_tokens": 106,
-          "total_tokens": 1077
+          "prompt_tokens": 995,
+          "completion_tokens": 114,
+          "total_tokens": 1109
         },
         "validated": true
       },
       "ai_error": null
     },
     {
-      "run_id": "RUN-4B2B0B11F7",
+      "run_id": "RUN-26E4237FD2",
       "scenario": "different_id",
-      "executed_at": "2026-12-05T15:49:27.415790+00:00",
+      "executed_at": "2026-12-05T16:02:41.347406+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "evidência insuficiente",
@@ -412,7 +412,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-4B2B0B11F7",
+        "snapshot_id": "RUN-26E4237FD2",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -532,7 +532,7 @@
         "action": "Encaminhar as evidências para revisão humana."
       },
       "recommendation": "Solicitar evidência formal vinculada",
-      "explanation": "O sistema não possui uma aprovação formal para a versão v3 do contrato NIM-047, o que indica um conflito entre a versão v3 e a versão v2. É necessário solicitar uma evidência formal para vincular a versão v3 ao contrato NIM-047.",
+      "explanation": "O contrato NIM-047 está vigente desde 05/12/2026 às 15h00, mas não há evidências de aprovação formal da versão v3. É necessário solicitar uma evidência formal vinculada ao ID do contrato e à versão vigente para resolver este conflito.",
       "evidence_ids": [
         "SYS-047"
       ],
@@ -540,14 +540,14 @@
       "model_audit": {
         "provider": "llama.cpp local CPU",
         "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "5a0cf064ccd9e30344cae04640c8619ffed10dea3673367e416ddda400f3396a",
+        "context_sha256": "5ffec64f32aad8cc906d67c0ad32f83aa39b5f0ac99bf1ecd3205373bfd0e2a9",
         "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-4B2B0B11F7",
+          "snapshot_id": "RUN-26E4237FD2",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -596,18 +596,18 @@
           }
         },
         "usage": {
-          "prompt_tokens": 775,
-          "completion_tokens": 100,
-          "total_tokens": 875
+          "prompt_tokens": 797,
+          "completion_tokens": 107,
+          "total_tokens": 904
         },
         "validated": true
       },
       "ai_error": null
     },
     {
-      "run_id": "RUN-B5C43B118A",
+      "run_id": "RUN-B971FD3FDE",
       "scenario": "message_only",
-      "executed_at": "2026-12-05T15:49:51.710841+00:00",
+      "executed_at": "2026-12-05T16:03:12.349283+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "evidência insuficiente",
@@ -619,7 +619,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-B5C43B118A",
+        "snapshot_id": "RUN-B971FD3FDE",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -701,22 +701,22 @@
         "action": "Encaminhar as evidências para revisão humana."
       },
       "recommendation": "Solicitar evidência formal vinculada",
-      "explanation": "A versão do e-mail não está vinculada à versão vigente do sistema, o que pode levar a confusão e inconsistências. É necessário solicitar evidências formais vinculadas para garantir a integridade e consistência dos dados.",
+      "explanation": "Falta aprovação formal autorizada da versão vigente.",
       "evidence_ids": [
         "SYS-047"
       ],
-      "execution_mode": "real_model",
+      "execution_mode": "deterministic_fallback",
       "model_audit": {
         "provider": "llama.cpp local CPU",
         "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "ab21730d6bfbe11205e1000d03522870561e38bf92bc2d273f8cbb3952b6541e",
-        "context_consumed": true,
+        "context_sha256": "6899dbe3631a2394379a167b325388d0fedbfb87b49a7f1c81f0fadb5cc5dab2",
+        "context_consumed": false,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-B5C43B118A",
+          "snapshot_id": "RUN-B971FD3FDE",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -760,18 +760,18 @@
           }
         },
         "usage": {
-          "prompt_tokens": 704,
-          "completion_tokens": 88,
-          "total_tokens": 792
-        },
-        "validated": true
+          "prompt_tokens": 725,
+          "completion_tokens": 82,
+          "total_tokens": 807
+        }
       },
-      "ai_error": null
+      "ai_error": "Explicação não preserva as versões recuperadas",
+      "ai_state": "IA indisponível"
     },
     {
-      "run_id": "RUN-15E34D59E2",
+      "run_id": "RUN-6ABB974C2B",
       "scenario": "conflict",
-      "executed_at": "2026-12-05T15:50:13.883809+00:00",
+      "executed_at": "2026-12-05T16:03:31.649040+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "conflito",
@@ -783,7 +783,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-15E34D59E2",
+        "snapshot_id": "RUN-6ABB974C2B",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -901,7 +901,7 @@
         "action": "Encaminhar as evidências para revisão humana."
       },
       "recommendation": "Revisão humana necessária",
-      "explanation": "O sistema está em conflito com a versão v3 do contrato NIM-047, pois a versão v2 foi substituída e a versão v3 está vigente desde 05/12/2026 às 15h00. A versão v3 não foi aprovada formalmente, o que é um conflito com a norma de aprovação formal de papel autorizado, vinculada explicitamente ao mesmo ID de contrato e à v",
+      "explanation": "A mensagem EML-072, que suspende o contrato NIM-047, coexiste com a mensagem EML-071, que aprova o contrato NIM-047, em versão v3. Isso indica um conflito de decisão que requer uma revisão humana para determinar a aprovação ou suspensão correta.",
       "evidence_ids": [
         "SYS-047",
         "EML-071",
@@ -911,14 +911,14 @@
       "model_audit": {
         "provider": "llama.cpp local CPU",
         "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "34accdbc12f87798dc856f6c97bd04e4396b692a9eeabc732ebc34ea9b588e33",
+        "context_sha256": "d7ba74c9491da5ad2121f451279d985826429dd4d54d017d68b415e6aea0dcba",
         "context_consumed": true,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-15E34D59E2",
+          "snapshot_id": "RUN-6ABB974C2B",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",
@@ -998,18 +998,18 @@
           }
         },
         "usage": {
-          "prompt_tokens": 1203,
-          "completion_tokens": 153,
-          "total_tokens": 1356
+          "prompt_tokens": 1224,
+          "completion_tokens": 126,
+          "total_tokens": 1350
         },
         "validated": true
       },
       "ai_error": null
     },
     {
-      "run_id": "RUN-946C9BC5BC",
+      "run_id": "RUN-FC1F055CD9",
       "scenario": "ai_failure",
-      "executed_at": "2026-12-05T15:50:56.708128+00:00",
+      "executed_at": "2026-12-05T16:04:08.636860+00:00",
       "contract_id": "NIM-047",
       "version": "v3",
       "state": "aplicável",
@@ -1021,7 +1021,7 @@
         "version": "v3",
         "as_of": "2026-12-05T16:50:00-03:00",
         "timezone": "America/Sao_Paulo",
-        "snapshot_id": "RUN-946C9BC5BC",
+        "snapshot_id": "RUN-FC1F055CD9",
         "rule": {
           "id": "POL-ASS-01",
           "version": "v1",
@@ -1126,14 +1126,14 @@
       "model_audit": {
         "provider": "llama.cpp local CPU",
         "model": "qwen2.5-1.5b-instruct-q5_k_m.gguf",
-        "context_sha256": "fada629d381daeef028222f20079950b134dc553f5c607fc9dd07212371c726d",
+        "context_sha256": "c5c08d43c8e8be848e10b092f49a4314a193a9423a2e412a90f4924f9f7f6162",
         "context_consumed": false,
         "request_context": {
           "contract_id": "NIM-047",
           "version": "v3",
           "as_of": "2026-12-05T16:50:00-03:00",
           "timezone": "America/Sao_Paulo",
-          "snapshot_id": "RUN-946C9BC5BC",
+          "snapshot_id": "RUN-FC1F055CD9",
           "rule": {
             "id": "POL-ASS-01",
             "version": "v1",

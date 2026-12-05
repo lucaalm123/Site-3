@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 import context
 import server
-from model import prepare_model_context
+from model import prepare_model_context, validate_grounding
 
 
 class ContextTests(unittest.TestCase):
@@ -70,6 +70,17 @@ class ContextTests(unittest.TestCase):
         for source in request['excluded_evidence']:
             self.assertEqual(set(source), {'evidence_id','locator','reason'})
 
+    def test_conflict_explanation_must_not_deny_recorded_approval(self):
+        snapshot = context.get_context(scenario='conflict')
+        with self.assertRaises(ValueError):
+            validate_grounding('NIM-047 v3: SYS-047, EML-071 e EML-072. A v3 não foi aprovada.', snapshot)
+        validate_grounding('NIM-047 v3: SYS-047 vigente; EML-071 aprova e EML-072 suspende. As duas decisões exigem revisão humana.', snapshot)
+
+    def test_explanation_requires_actual_source_ids_and_versions(self):
+        with self.assertRaises(ValueError):
+            validate_grounding('O contrato está vigente e foi aprovado.', context.get_context(scenario='B'))
+        validate_grounding('NIM-047: SYS-047 indica v3, mas EML-071 aprova v2. Solicitar aprovação atual para revisão humana.', context.get_context(scenario='B'))
+
 
 class EventTests(unittest.TestCase):
     def setUp(self):
@@ -111,6 +122,13 @@ class EventTests(unittest.TestCase):
 
 
 class AdmissionTests(unittest.TestCase):
+    def test_session_quota_cannot_exhaust_other_visitors(self):
+        with patch.object(server, 'ACTION_TIMES', server.OrderedDict()):
+            for _ in range(20):
+                self.assertTrue(server.admit_action('a'*32))
+            self.assertFalse(server.admit_action('a'*32))
+            self.assertTrue(server.admit_action('b'*32))
+
     def handler(self, length):
         handler = object.__new__(server.Handler)
         handler.headers = {'Content-Length':length}
