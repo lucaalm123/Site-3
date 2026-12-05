@@ -171,10 +171,19 @@ class BatchTests(unittest.TestCase):
     def test_complementary_role_does_not_replace_declared_approval(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
-        for fields in ['Diretoria jurídica; Cargo: Advogado','Responsável: Diretoria jurídica; Cargo: Advogado']:
+        for fields in ['Diretoria jurídica; Cargo: Advogado','Responsável: Diretoria jurídica; Cargo: Advogado','Responsável: ____; Cargo: Diretoria jurídica']:
             with self.subTest(fields=fields):
                 segment['text']='Cláusula 7 - Aprovação exigida: '+fields
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Conforme')
+
+    def test_additional_approval_is_never_silently_discarded(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        cases=['Conselho de administração; Aprovador: Diretoria jurídica','Aprovador: Diretoria jurídica; Segundo aprovador: Conselho de administração']
+        for fields in cases:
+            with self.subTest(fields=fields):
+                segment['text']='Cláusula 7 - Aprovação exigida: '+fields
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Divergência');self.assertIn('Conselho de administração',a['value'])
 
     def test_equivalent_authorities_are_not_contradictory(self):
         d=self.nimbo();s=batch.get_state(self.sid)

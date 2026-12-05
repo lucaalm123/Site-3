@@ -144,28 +144,33 @@ def substantive_text(value):
 
 
 def text_field_value(text,field_key):
-    patterns={
-        'counterparty':r'raz[aã]o\s+social|denomina[cç][aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+(?:contraparte|empresa|parte)))?|CNPJ|CPF',
-        'approval':r'respons[aá]vel|aprovador|autoridade|cargo',
-    }
-    known=patterns.get(field_key)
-    if not known:return substantive_text(text)
-    # Every semicolon-delimited subfield ends the previous one, including
-    # metadata that is not an answer. Unknown colons inside a value stay intact.
-    pattern=rf'(?<!\w)(?P<known>{known})\s*:|;\s*(?P<other>[^:;]{{1,80}})\s*:'
+    if field_key not in {'counterparty','approval'}:return substantive_text(text)
+    # Parse subfields before interpreting their role; do not discard an unknown
+    # requirement just because a recognized approver also appears in the clause.
+    pattern=r'^\s*(?P<first>[^:;]{1,80})\s*:|;\s*(?P<other>[^:;]{1,80})\s*:|(?<!\w)(?P<identifier>CNPJ|CPF)\s*:'
     fields=list(re.finditer(pattern,text,re.I))
     if not fields:return substantive_text(text)
     prefix=text[:fields[0].start()]
     names=[prefix];identifiers=[];approvals=[]
-    priorities={'aprovador':0,'autoridade':0,'responsavel':2,'cargo':3}
-    if substantive_text(prefix) is not None:approvals.append((1,prefix))
+    name_labels=r'raz[aã]o\s+social|denomina[cç][aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+(?:contraparte|empresa|parte)))?'
+    if substantive_text(prefix) is not None:approvals.append((0,prefix))
     for i,field in enumerate(fields):
-        label=(field.group('known') or field.group('other')).strip()
+        label=next(v for v in field.groups() if v is not None).strip()
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
-        if norm(label) in {'cnpj','cpf'}:identifiers.append((label.upper(),content))
-        elif field_key=='approval' and norm(label) in priorities:approvals.append((priorities[norm(label)],content))
-        elif field_key=='counterparty' and re.fullmatch(known,label,re.I):names.append(content)
+        key=norm(label)
+        if key in {'cnpj','cpf'}:identifiers.append((label.upper(),content))
+        elif re.match(r'^(?:endereco|telefone|e-?mail|contato|cep)\b',key):continue
+        elif field_key=='counterparty':
+            names.append(content if re.fullmatch(name_labels,label,re.I) else label+': '+content.strip())
+        elif re.match(r'^cargo\b',key):approvals.append((3,content))
+        elif re.match(r'^responsave(?:l|is)\b',key):approvals.append((2,content))
+        elif re.search(r'\b(?:aprovador(?:es)?|autoridade(?:s)?|aprovac(?:ao|oes))\b',key):approvals.append((0,content))
+        else:approvals.append((0,label+': '+content.strip()))
     if field_key=='approval':
+        if not approvals:return None
+        # Empty fallback metadata may not hide a filled role. An explicitly
+        # missing required approver, unlike a responsible person, remains a gap.
+        if not any(p==0 for p,_ in approvals):approvals=[(p,v) for p,v in approvals if substantive_text(v) is not None]
         if not approvals:return None
         rank=min(p for p,_ in approvals);values={}
         for priority,content in approvals:
