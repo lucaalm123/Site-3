@@ -149,7 +149,12 @@ def parse_value(text, kind):
         found = re.search(r'\b(sim|nao)\b',norm(text))
         return found.group(1)=='sim' if found else None
     value = text.strip().rstrip('.')
-    return value if value else None
+    # A nested label or blank placeholder is not an identified party/answer.
+    # Inspect the tail without discarding meaningful prefixes in the value.
+    tail=value.rsplit(':',1)[-1].strip()
+    if not re.search(r'[^\W_]',tail) or norm(tail) in {'n/a','a preencher','nao informado','nao preenchido'}:
+        return None
+    return value
 
 
 def atoms(state):
