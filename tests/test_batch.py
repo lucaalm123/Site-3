@@ -118,7 +118,7 @@ class BatchTests(unittest.TestCase):
     def test_empty_nested_party_field_is_not_conforming(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
-        for placeholder in ['Razão social:','Razão social: ______','______','N/A']:
+        for placeholder in ['Razão social:','Razão social: ______','______','N/A','Denominação social: ______','Razão social: ____; CNPJ: ____']:
             with self.subTest(placeholder=placeholder):
                 segment['text']='Cláusula 1 - Contraparte: '+placeholder
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[0])
@@ -132,6 +132,24 @@ class BatchTests(unittest.TestCase):
                 segment['text']='Cláusula 1 - Contraparte: Razão social: Nimbo Serviços'+suffix
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[0])
                 self.assertEqual(a['value'],'Nimbo Serviços');self.assertEqual(a['status'],'Conforme');self.assertEqual(a['minuta']['text'],segment['text'])
+
+    def test_party_name_and_identifier_can_appear_in_either_order(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
+        for fields,expected in [('CNPJ: ____; Razão social: Nimbo Serviços','Nimbo Serviços'),('Razão social: ____; CNPJ: 12.345.678/0001-90','CNPJ: 12.345.678/0001-90')]:
+            with self.subTest(fields=fields):
+                segment['text']='Cláusula 1 - Contraparte: '+fields
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[0])
+                self.assertEqual(a['value'],expected);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['minuta']['text'],segment['text'])
+
+    def test_approval_sublabel_is_not_an_answer(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        for fields,expected in [('Responsável: ______','Não localizado na minuta'),('Responsável: Diretoria jurídica','Conforme'),('Responsável: Comitê regional: Diretoria jurídica','Divergência')]:
+            with self.subTest(fields=fields):
+                segment['text']='Cláusula 7 - Aprovação exigida: '+fields
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[-1])
+                self.assertEqual(a['status'],expected)
 
     def test_cannot_accept_candidate_after_its_source_is_revoked(self):
         d=self.nimbo();self.review(d)

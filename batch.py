@@ -132,6 +132,39 @@ def display(value, kind):
     return str(value)
 
 
+def substantive_text(value):
+    value=value.strip(' \t\r\n;,.-')
+    if not re.search(r'[^\W_]',value) or norm(value) in {'n/a','a preencher','nao informado','nao preenchido'}:
+        return None
+    # An otherwise unknown sublabel with no content is still not an answer.
+    if re.fullmatch(r'[^:;]+:\s*[\W_]*',value):
+        return None
+    return value
+
+
+def text_field_value(text,field_key):
+    patterns={
+        'counterparty':r'(?<!\w)(raz[aã]o\s+social|denomina[cç][aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+(?:contraparte|empresa|parte)))?|CNPJ|CPF)\s*:',
+        'approval':r'(?<!\w)(respons[aá]vel|aprovador|autoridade|cargo)\s*:',
+    }
+    pattern=patterns.get(field_key)
+    fields=list(re.finditer(pattern,text,re.I)) if pattern else []
+    if not fields:return substantive_text(text)
+    names=[text[:fields[0].start()]];identifiers=[]
+    for i,field in enumerate(fields):
+        content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
+        if norm(field.group(1)) in {'cnpj','cpf'}:
+            identifiers.append((field.group(1).upper(),content))
+        else:names.append(content)
+    for name in names:
+        value=substantive_text(name)
+        if value is not None:return value
+    for label,identifier in identifiers:
+        value=substantive_text(identifier)
+        if value is not None:return label+': '+value
+    return None
+
+
 def parse_value(text, kind, field_key=None):
     if kind=='valor monetário':
         found = re.search(r'R\$\s*([\d.]+(?:,\d{2})?)',text,re.I)
@@ -148,18 +181,7 @@ def parse_value(text, kind, field_key=None):
     if kind=='sim/não':
         found = re.search(r'\b(sim|nao)\b',norm(text))
         return found.group(1)=='sim' if found else None
-    value = text.strip().rstrip('.')
-    if field_key=='counterparty':
-        # Optional sublabels are not the party; an empty ID does not erase a name.
-        value=re.sub(r'^(?:raz[aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+contraparte))?)\s*:\s*','',value,flags=re.I).strip()
-        parts=re.split(r'(?<!\w)(?:CNPJ|CPF)\s*:',value,maxsplit=1,flags=re.I)
-        if len(parts)>1:
-            name=parts[0].strip(' ;,-')
-            if name:value=name
-            elif not re.search(r'\d',parts[1]):value=''
-    if not re.search(r'[^\W_]',value) or norm(value) in {'n/a','a preencher','nao informado','nao preenchido'}:
-        return None
-    return value
+    return text_field_value(text,field_key)
 
 
 def atoms(state):
