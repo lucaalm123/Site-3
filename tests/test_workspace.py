@@ -223,7 +223,9 @@ class CourtEvidenceTests(unittest.TestCase):
             result=model.select_legal_quotes(document,decision)
         self.assertEqual(result['fallback_reason'],'model_missing')
         self.assertIn('não está disponível',result['notice'])
-        with self.fake_model({'document_quote':'Citação inventada sem fonte.','decision_quote':decision}):
+        value={'document_quote':'Citação inventada sem fonte.','decision_quote':decision}
+        fake=SimpleNamespace(create_chat_completion=lambda **kwargs:{'choices':[{'message':{'content':json.dumps(value)}}]})
+        with patch.object(model,'MODEL_PATH',SimpleNamespace(name='fake.gguf',is_file=lambda:True)),patch.object(model,'_model',fake),patch.dict('sys.modules',{'llama_cpp':SimpleNamespace(Llama=object)}):
             result=model.select_legal_quotes(document,decision)
         self.assertEqual(result['fallback_reason'],'nonliteral_quotes')
         self.assertIn('não foram confirmadas literalmente',result['notice'])

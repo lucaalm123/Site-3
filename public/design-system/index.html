@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vértice · Design system</title>
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="mascote.css">
+<script defer src="mascote.js"></script>
+<style>
+.kit{max-width:1140px;margin:auto;padding:48px 24px 72px}.kit h1{font-size:clamp(52px,9vw,112px)}.kit h2{font-size:clamp(30px,5vw,54px);letter-spacing:-.05em}.kit h3{font-size:23px;letter-spacing:-.03em}.kit p{line-height:1.5;max-width:64ch}.kit section{padding-top:28px;margin-top:25px;border-top:1px solid #34241e40}.kit-nav{display:flex;justify-content:space-between;gap:12px;margin-bottom:45px}.kit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px}.kit-card{background:var(--paper);border:1px solid #34241e40;padding:20px;border-radius:5px}.kit-card vertice-gato{background:repeating-conic-gradient(#ece6dc 0 25%,#f8f5ed 0 50%) 50%/22px 22px;margin-bottom:15px}.kit-card button{margin:0 5px 10px 0}.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px}.swatch{display:grid;gap:8px}.swatch i{height:66px;background:var(--sample);border:1px solid #34241e50}.kit .sheet{margin:0}.kit code{background:#ede2e2;padding:.12em .25em}
+</style></head>
+<body><div class="kit"><div class="kit-nav"><a class="wordmark" href="../index.html">vértice<span>✳</span></a><a href="../index.html">Abrir apresentação</a></div>
+<h1>Design system</h1><p>Paleta, componentes e animações que podem ser usados em outras páginas do Vértice.</p>
+<section><h2>Mascote</h2><div class="kit-grid">
+<article class="kit-card"><vertice-gato pose="andar" data-loop data-playing="off" aria-hidden="true"></vertice-gato><h3>Andando</h3><p>As patas alternam entre apoio, passagem e extensão. Use em entradas e trocas de capítulo.</p><button class="button" data-play>Animar</button><button class="button" data-pause>Pausar</button><div><a href="../assets/gato/andar.apng" download>Baixar animação</a></div></article>
+<article class="kit-card"><vertice-gato pose="dormir" data-loop data-playing="off" aria-hidden="true"></vertice-gato><h3>Dormindo</h3><p>O gato se enrola e respira suavemente. Use em áreas de descanso visual, como o encerramento.</p><button class="button" data-play>Animar</button><button class="button" data-pause>Pausar</button><div><a href="../assets/gato/dormir.apng" download>Baixar animação</a></div></article>
+<article class="kit-card"><vertice-gato pose="ler" data-loop data-playing="off" aria-hidden="true"></vertice-gato><h3>Lendo um documento</h3><p>O gato baixa o olhar para o papel e levanta a dobra com a pata. Use junto a documentos e fontes.</p><button class="button" data-play>Animar</button><button class="button" data-pause>Pausar</button><div><a href="../assets/gato/ler.apng" download>Baixar animação</a></div></article>
+</div></section>
+<section><h2>Paleta</h2><div class="swatches"><div class="swatch"><i style="--sample:var(--vertice-cream)"></i>Creme · #F3F3E9</div><div class="swatch"><i style="--sample:var(--vertice-paper)"></i>Papel · #FCFCF7</div><div class="swatch"><i style="--sample:var(--vertice-pink)"></i>Rosa claro · #EDE2E2</div><div class="swatch"><i style="--sample:var(--vertice-rose)"></i>Rosa · #EDBDD1</div><div class="swatch"><i style="--sample:var(--vertice-red)"></i>Vermelho · #E33529</div><div class="swatch"><i style="--sample:var(--vertice-dark-red)"></i>Vermelho escuro · #80251E</div><div class="swatch"><i style="--sample:var(--vertice-blue)"></i>Azul · #2B6786</div><div class="swatch"><i style="--sample:var(--vertice-ink)"></i>Tinta · #34241E</div></div></section>
+<section><h2>Componentes</h2><div class="kit-grid"><article class="kit-card"><h3>Ação principal</h3><p>Use um botão preenchido para a próxima ação esperada.</p><a class="button red" href="../index.html#produto">Ver demonstração</a></article><article class="kit-card"><h3>Cartão de documento</h3><p class="kicker">Aprovação interna</p><p>Use uma superfície opaca por conteúdo. Deixe a fonte junto da afirmação.</p><p>Fonte simulada · Registro do Contrato Alfa</p></article><article class="kit-card"><h3>Movimento</h3><p>Reserve a transição de 480 ms para a troca de conteúdo, e use o movimento do gato para indicar um ponto da interface. Respeite <code>prefers-reduced-motion</code>.</p></article></div></section>
+</div><script>
+addEventListener("DOMContentLoaded", () => {
+document.querySelectorAll('.kit-card').forEach(card => {
+  const cat = card.querySelector('vertice-gato');
+  if (!cat) return;
+  card.querySelector('[data-play]').addEventListener('click',()=>cat.play());
+  card.querySelector('[data-pause]').addEventListener('click',()=>cat.pause());
+});
+});
+</script></body></html>

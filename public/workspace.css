@@ -18,3 +18,30 @@
 .sidebar a.active{background:var(--vertice-rose);color:var(--vertice-ink)}
 .connector-card,.upload-zone,.match-card,.source-detail,.guide-card,.stat-card{border-radius:6px}
 .upload-feedback[data-status=error]{color:var(--vertice-dark-red)}.upload-feedback[data-status=success]{color:var(--vertice-blue)}
+
+/* Entry and workspace extend the official presentation's paper, type and geometry. */
+.entry-page{background:var(--vertice-cream)}
+.entry-aside{background:var(--vertice-pink);color:var(--vertice-ink);border-right:1px solid #34241e38}
+.entry-aside h1{color:var(--vertice-ink);font-size:clamp(48px,5.5vw,84px);font-weight:950;line-height:.88;letter-spacing:-.084em;text-transform:uppercase}
+.entry-aside h1 span{color:var(--vertice-red)}
+.entry-aside p,.entry-aside small,.entry-aside .eyebrow,.entry-aside-foot{color:var(--vertice-ink)}
+.entry-main{background:var(--vertice-cream)}
+.entry-form-wrap{padding:36px;border:1px solid #34241e38;border-radius:4px;background:var(--vertice-paper);box-shadow:10px 10px 0 var(--vertice-rose)}
+.entry-main h2{font-size:clamp(38px,4vw,58px);line-height:.91;font-weight:950;letter-spacing:-.075em;text-transform:uppercase}
+.entry-description{font-size:14px;color:var(--vertice-blue)}
+.entry-bottom,.entry-bottom a,.entry-back{color:var(--vertice-blue);font-size:12px}
+.entry-aside .entry-back{color:var(--vertice-ink)}
+.entry-cat{filter:drop-shadow(0 9px 5px #34241e20)}
+.brand{font-weight:900;letter-spacing:-.09em}
+.brand-mark{border:0;color:var(--vertice-red);font-size:24px;letter-spacing:0;width:auto}
+.sidebar{background:var(--vertice-paper);color:var(--vertice-ink);border-right:1px solid #34241e38}
+.sidebar a:not(.active),.sidebar .eyebrow{color:var(--vertice-ink)}
+.sidebar a.active{background:var(--vertice-rose);color:var(--vertice-ink);border-radius:4px}
+.sidebar small,.sidebar-bottom,.sidebar .form-note,.workspace-identity{color:var(--vertice-blue)}
+.workspace-main{background:var(--vertice-cream)}
+.workspace-header{background:var(--vertice-paper);border-bottom:1px solid #34241e38}
+.view-heading h1{font-weight:950;text-transform:uppercase;letter-spacing:-.075em;line-height:.91}
+.stat-card,.connector-card,.match-card,.source-detail,.upload-zone,.config-card,.monitor-summary{border-radius:4px;border-color:#34241e38;box-shadow:5px 5px 0 var(--vertice-pink);background:var(--vertice-paper)}
+.workspace-page .btn:not(.btn-outline):not(.btn-lime),.entry-page .btn:not(.btn-outline):not(.btn-lime){background:var(--vertice-dark-red);color:var(--vertice-paper)}
+input,textarea,select{border-radius:4px;border-color:#34241e60}
+@media(max-width:650px){.entry-form-wrap{padding:25px;box-shadow:6px 6px 0 var(--vertice-rose)}.entry-main h2{font-size:38px}.entry-aside h1{font-size:48px}}

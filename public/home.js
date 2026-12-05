@@ -1,66 +1,207 @@
-const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
-const panels=[...document.querySelectorAll('.journey-panel')];
-const dots=[...document.querySelectorAll('.journey-progress a')];
-const journey=document.querySelector('.journey');
-const actor=document.querySelector('#journey-cat');
-const heroCat=document.querySelector('#hero-cat');
-const motionButton=document.querySelector('#motion-toggle');
-let preference='on';try{preference=localStorage.getItem('vertice.motion')||'on';}catch{}
-let moving=false,scheduled=false,lastStep=-1;
-const labels=['01 / A BASE É SUA.','02 / A MINUTA TEM HISTÓRIA.','03 / O CONTEXTO CONTINUA.'];
-const chips=['Política + contrato + contexto','Uma minuta. Suas evidências.','Fonte oficial. Revisão humana.'];
-const poses=['walk','point','wave'];
-function showStep(step){
-  panels.forEach((panel,i)=>panel.hidden=moving&&i!==step);
-  dots.forEach((dot,i)=>{dot.classList.toggle('active',i===step);if(i===step)dot.setAttribute('aria-current','step');else dot.removeAttribute('aria-current');});
-  document.querySelector('#scene-label').textContent=labels[step];
-  document.querySelector('#scene-chip').textContent=chips[step];
-  actor.dataset.pose=poses[step];lastStep=step;
-}
-function chooseStep(step){
-  showStep(step);
-  if(moving){const rect=journey.getBoundingClientRect();const range=Math.max(1,rect.height-innerHeight);scrollTo({top:scrollY+rect.top+range*(step+.5)/panels.length,behavior:'instant'});}
-  else panels[step].scrollIntoView({block:'start',behavior:'instant'});
-}
-dots.forEach((dot,index)=>{
-  dot.addEventListener('click',event=>{event.preventDefault();chooseStep(index);});
-  dot.addEventListener('keydown',event=>{let next=index;if(['ArrowRight','ArrowDown'].includes(event.key))next=(index+1)%dots.length;else if(['ArrowLeft','ArrowUp'].includes(event.key))next=(index+dots.length-1)%dots.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=dots.length-1;else return;event.preventDefault();dots[next].focus({preventScroll:true});chooseStep(next);});
+const { frameURL, poses } = window.VerticeMascote;
+const scenes = [...document.querySelectorAll('.scene')];
+const links = [...document.querySelectorAll('nav a')];
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+const mode = document.querySelector('#mode');
+const motionButton = document.querySelector('#motion');
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const sprites = ['ler-01','ler-02','andar-01','andar-02'].map(frameURL);
+const models = scenes.map(scene => {
+  const panels = [...scene.querySelectorAll('.sheet,.research-card')];
+  const reveals = [...scene.querySelectorAll('[data-reveal]')];
+  const count = panels.length || reveals.length + 1;
+  return {scene, panels, reveals, count, level:0};
 });
-function render(){
-  scheduled=false;
-  if(!moving)return;
-  const rect=journey.getBoundingClientRect();
-  const range=Math.max(1,rect.height-innerHeight);
-  const progress=Math.max(0,Math.min(1,-rect.top/range));
-  const step=Math.min(2,Math.floor(progress*3));
-  if(step!==lastStep){
-    showStep(step);
+const total = models.reduce((sum, item) => sum + item.count, 0);
+let current = 0;
+let navigationTarget = null;
+let navigationTimer;
+let animationTimers = [];
+let movingCat = null;
+let paused = false;
+
+function withoutMotion() {
+  return paused || motionPreference.matches;
+}
+function syncMotion() {
+  document.documentElement.classList.toggle('motion-off', withoutMotion());
+  motionButton.setAttribute('aria-pressed', paused);
+  motionButton.textContent = paused ? 'Retomar animações' : 'Pausar animações';
+  if (withoutMotion()) stopCat();
+}
+function startEffect(element, effect) {
+  if (!element || withoutMotion()) return;
+  element.classList.remove(effect);
+  void element.offsetWidth;
+  element.classList.add(effect);
+}
+function stopCat() {
+  animationTimers.forEach(clearTimeout);
+  animationTimers = [];
+  if (!movingCat) return;
+  movingCat.image.src = movingCat.rest;
+  movingCat.button.classList.remove('walking','pointing','peeking');
+  movingCat = null;
+}
+function animateCat(model) {
+  stopCat();
+  if (withoutMotion()) return;
+  const button = model.scene.querySelector('.cat-button');
+  if (!button) return;
+  const image = button.querySelector('img');
+  const poseName = model.scene.id === 'piloto'
+    ? 'dormir'
+    : model.scene.id === 'produto' || model.scene.id === 'pesquisa' ? 'ler' : 'andar';
+  movingCat = {button,image,rest:frameURL(poses[poseName].frames[0])};
+  startEffect(button, poseName === 'andar' ? 'walking' : 'pointing');
+  let elapsed = 0;
+  poses[poseName].frames.forEach((frame,index) => {
+    animationTimers.push(setTimeout(() => { image.src = frameURL(frame); }, elapsed));
+    elapsed += poses[poseName].durations[index];
+  });
+  animationTimers.push(setTimeout(stopCat,elapsed));
+}
+function draw(model, animate = false) {
+  const {scene, panels, reveals, level} = model;
+  reveals.forEach((item, index) => {
+    const visible = index < level;
+    const entering = visible && item.classList.contains('pending');
+    item.classList.toggle('pending', !visible);
+    item.inert = !visible;
+    if (entering && animate) startEffect(item, 'entering');
+  });
+  panels.forEach((panel, index) => {
+    const visible = index === level;
+    const entering = visible && panel.hidden;
+    panel.hidden = !visible;
+    panel.inert = !visible;
+    if (entering && animate) startEffect(panel, 'entering');
+  });
+  scene.querySelectorAll('[data-step],[data-topic]').forEach(button => {
+    button.setAttribute('aria-pressed', Number(button.dataset.step ?? button.dataset.topic) === level);
+  });
+  if (animate) startEffect(panels[level]?.querySelector('footer'), 'cued');
+}
+function updateControls() {
+  const done = models.slice(0,current).reduce((sum, item) => sum + item.count, 0);
+  const index = done + models[current].level + 1;
+  document.querySelector('#step-count').textContent = index + ' / ' + total;
+  document.querySelector('#progress').style.transform = 'scaleX(' + (index / total) + ')';
+  previous.disabled = index === 1;
+  next.disabled = index === total;
+  links.forEach(link => {
+    if (link.hash === '#' + scenes[current].id) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+function activate(index) {
+  const changed = current !== index;
+  current = index;
+  if (changed) {
+    startEffect(scenes[index],'chapter-enter');
+    animateCat(models[index]);
   }
-  actor.style.setProperty('--gait',Math.sin(scrollY/34)*15+'deg');
-  actor.style.setProperty('--turn',Math.sin(progress*Math.PI*3)*8+'deg');
-  actor.style.translate=Math.sin(progress*Math.PI*2)*18+'px 0';
-  heroCat.style.setProperty('--turn',Math.max(-5,Math.min(8,scrollY/80))+'deg');
+  updateControls();
 }
-function schedule(){if(!scheduled&&moving){scheduled=true;requestAnimationFrame(render);}}
-function configure(){
-  moving=!motionQuery.matches&&preference!=='off';
-  document.body.classList.toggle('motion-ready',moving);
-  document.body.classList.toggle('motion-off',!moving);
-  motionButton.textContent=moving?'Pausar animação':'Ativar animação';
-  motionButton.setAttribute('aria-pressed',String(!moving));
-  motionButton.disabled=motionQuery.matches;
-  motionButton.title=motionQuery.matches?'Movimento reduzido está ativo no seu sistema.':'Controlar a animação da Lexi';
-  showStep(Math.max(0,lastStep));
-  if(!moving){panels.forEach(panel=>panel.hidden=false);actor.style.translate='none';}
-  schedule();
+function jump(index) {
+  navigationTarget = index;
+  clearTimeout(navigationTimer);
+  activate(index);
+  scenes[index].scrollIntoView({block:'start',behavior:withoutMotion()?'instant':'smooth'});
+  navigationTimer = setTimeout(() => { navigationTarget = null; observeScroll(); }, 850);
 }
-motionButton.addEventListener('click',()=>{preference=moving?'off':'on';try{localStorage.setItem('vertice.motion',preference);}catch{}configure();});
-motionQuery.addEventListener('change',configure);
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
-document.querySelector('.hero-art').addEventListener('pointermove',event=>{
-  if(!moving)return;
-  const r=event.currentTarget.getBoundingClientRect();
-  heroCat.style.setProperty('--look-x',((event.clientX-r.left)/r.width-.5)*7+'px');
-  heroCat.style.setProperty('--look-y',((event.clientY-r.top)/r.height-.5)*5+'px');
+function observeScroll() {
+  if (navigationTarget !== null) return;
+  const marker = Math.min(innerHeight * .35, 220);
+  const index = scenes.findIndex(scene => scene.getBoundingClientRect().bottom > marker);
+  activate(index < 0 ? scenes.length - 1 : index);
+}
+function showStep(index, level) {
+  const model = models[index];
+  if (model.level === level) return;
+  model.level = level;
+  draw(model,true);
+  animateCat(model);
+  updateControls();
+}
+function move(direction) {
+  const model = models[current];
+  const level = model.level + direction;
+  if (level >= 0 && level < model.count) {
+    showStep(current,level);
+    const target = model.panels[level] || model.reveals[level - 1];
+    const bounds = target?.getBoundingClientRect();
+    if (bounds && bounds.bottom > innerHeight - 78) {
+      navigationTarget = current;
+      clearTimeout(navigationTimer);
+      scrollBy({top:Math.max(0,bounds.bottom - innerHeight + 96),behavior:withoutMotion()?'instant':'smooth'});
+      navigationTimer = setTimeout(() => { navigationTarget = null; }, 850);
+    }
+    return;
+  }
+  const index = current + direction;
+  if (!models[index]) return;
+  const target = models[index];
+  target.level = direction > 0 ? 0 : target.count - 1;
+  draw(target);
+  jump(index);
+}
+
+models.forEach((model,index) => {
+  draw(model);
+  model.scene.querySelector('.cat-button')?.addEventListener('click', () => animateCat(model));
+  model.scene.querySelectorAll('[data-step],[data-topic]').forEach(button => {
+    button.addEventListener('click', () => showStep(index, Number(button.dataset.step ?? button.dataset.topic)));
+  });
 });
-configure();
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', event => {
+    const index = scenes.findIndex(scene => '#' + scene.id === link.hash);
+    if (index < 0) return;
+    event.preventDefault();
+    history.replaceState(null,'',link.hash);
+    jump(index);
+  });
+});
+previous.addEventListener('click', () => move(-1));
+next.addEventListener('click', () => move(1));
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+motionButton.addEventListener('click', () => { paused = !paused; syncMotion(); });
+motionPreference.addEventListener('change',syncMotion);
+mode.addEventListener('click', async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else if (document.fullscreenEnabled) {
+    try { await document.documentElement.requestFullscreen(); } catch { jump(current); }
+  } else jump(current);
+});
+document.addEventListener('fullscreenchange', () => {
+  mode.textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Apresentar';
+});
+const cat = document.querySelector('#hero-cat');
+setInterval(() => {
+  if (current !== 0 || withoutMotion() || document.hidden) return;
+  cat.src = sprites[1];
+  setTimeout(() => { cat.src = sprites[0]; }, 150);
+}, 4100);
+let scheduled = false;
+addEventListener('scroll', () => {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => { scheduled = false; observeScroll(); });
+}, {passive:true});
+const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (entry.isIntersecting) {
+    entry.target.classList.add('reveal');
+    observer.unobserve(entry.target);
+  }
+}), {threshold:.12});
+scenes.forEach(scene => observer.observe(scene));
+syncMotion();
+observeScroll();
