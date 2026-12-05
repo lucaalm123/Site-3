@@ -169,7 +169,7 @@ def text_field_value(text,field_key,document_version=None):
     if not fields:return substantive_text(text)
     prefix=text[:fields[0].start()]
     current_version=norm(str(document_version)).removeprefix('v') if document_version is not None else None
-    names=[];identifiers=[];approvals=[];named_party=False;unstructured_party=None
+    names=[];trade_names=[];identifiers=[];approvals=[];named_party=False;unstructured_party=None
     if substantive_text(prefix) is not None:approvals.append((0,prefix))
     for i,field in enumerate(fields):
         label=next(v for v in field.groups() if v is not None).strip()
@@ -185,7 +185,8 @@ def text_field_value(text,field_key,document_version=None):
         elif re.match(r'^(?:enderecos?|telefones?|e-?mails?|contatos?|ceps?)\b',key):continue
         elif field_key=='counterparty':
             if re.fullmatch(name_labels,label,re.I):
-                named_party=True;names.append(content)
+                named_party=True
+                (trade_names if re.fullmatch(r'nome\s+(?:fantasia|comercial)',key) else names).append(content)
             elif i==0 and not re.search(r'\b(?:representantes?|signatarios?|testemunhas?|responsave(?:l|is)|cargos?)\b',key):
                 unstructured_party=label+': '+content.strip()
         elif version_outside:continue
@@ -209,8 +210,10 @@ def text_field_value(text,field_key,document_version=None):
             if value is None:return None
             values.setdefault(norm(value),value)
         return '; '.join(values.values())
-    if not re.search(rf'\b(?:{metadata_labels})\b',prefix,re.I):names.append(prefix)
+    header=rf'(?:{metadata_labels})(?:{metadata_owner}|(?:\s+(?:legal|comercial|principal|autorizad[oa]|t[eé]cnic[oa]))?\s*[-–—/]?)'
+    if not re.fullmatch(header,prefix.strip(' ;'),re.I):names.append(prefix)
     if not named_party and unstructured_party is not None:names.append(unstructured_party)
+    names.extend(trade_names)
     for name in names:
         value=substantive_text(name)
         if value is not None:return value

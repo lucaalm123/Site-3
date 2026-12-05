@@ -235,6 +235,12 @@ class BatchTests(unittest.TestCase):
                 with self.subTest(owner=owner,separator=separator):
                     self.assertEqual(batch.text_field_value('Representante legal'+separator+owner+': Nimbo Serviços','counterparty'),'Nimbo Serviços')
 
+    def test_root_party_name_is_preserved_before_optional_metadata(self):
+        for name in ['Nimbo Serviços Ltda','Contato Serviços Ltda','Representante Comercial Ltda','Responsável Serviços Ltda']:
+            for tail in ['; CNPJ: ____','; Nome fantasia: Nimbo Digital','; CNPJ: ____; Nome fantasia: Nimbo Digital']:
+                with self.subTest(name=name,tail=tail):
+                    self.assertEqual(batch.text_field_value(name+tail,'counterparty'),name)
+
     def test_qualified_identifier_is_not_a_party_name(self):
         for value in ['CNPJ: ____ CNPJ da Contratada: 123','CNPJ da Contratada: A definir','CNPJ da primeira Contratada: 123','CNPJ do representante da Contratada: 12.345.678/0001-90']:
             with self.subTest(value=value):self.assertIsNone(batch.text_field_value(value,'counterparty'))
