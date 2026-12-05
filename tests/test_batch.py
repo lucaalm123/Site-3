@@ -220,6 +220,11 @@ class BatchTests(unittest.TestCase):
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
         self.assertEqual(batch.text_field_value('Razão social: Representante Comercial Ltda CNPJ: ____','counterparty'),'Representante Comercial Ltda')
 
+    def test_qualified_identifier_is_not_a_party_name(self):
+        for value in ['CNPJ: ____ CNPJ da Contratada: 123','CNPJ da Contratada: A definir','CNPJ da primeira Contratada: 123','CNPJ do representante da Contratada: 12.345.678/0001-90']:
+            with self.subTest(value=value):self.assertIsNone(batch.text_field_value(value,'counterparty'))
+        self.assertEqual(batch.text_field_value('CNPJ da Contratada: 12.345.678/0001-90','counterparty'),'CNPJ: 12.345.678/0001-90')
+
     def test_approval_history_does_not_replace_current_requirement(self):
         d=self.nimbo();s=batch.get_state(self.sid)
         segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])

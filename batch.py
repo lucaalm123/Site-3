@@ -152,7 +152,9 @@ def text_field_value(text,field_key):
     # Match a qualified metadata caption before any name alias inside it.
     # Do not consume a following CNPJ/CPF caption as part of a company name.
     metadata_inline=rf'(?:(?:nome|CNPJ|CPF)\s+(?:\w+\s+){{1,4}})?(?:{metadata_labels})\b(?:(?!\b(?:CNPJ|CPF)\b)[^:;]){{0,80}}'
-    inline=metadata_inline+'|'+name_labels+'|CNPJ|CPF' if field_key=='counterparty' else 'CNPJ|CPF'
+    identifier_labels=r'(?:CNPJ|CPF)(?:\s+d[ao]s?\s+(?:contratada|contratante|contraparte|empresa|parte))?'
+    identifier_inline=r'(?:CNPJ|CPF)\b(?:(?!\b(?:CNPJ|CPF)\b)[^:;]){0,80}'
+    inline=metadata_inline+'|'+identifier_inline+'|'+name_labels if field_key=='counterparty' else 'CNPJ|CPF'
     pattern=rf'^\s*(?P<first>[^:;]{{1,80}})\s*:|;\s*(?P<other>[^:;]{{1,80}})\s*:|(?<!\w)(?P<inline>{inline})\s*:'
     fields=list(re.finditer(pattern,text,re.I))
     if not fields:return substantive_text(text)
@@ -163,7 +165,8 @@ def text_field_value(text,field_key):
         label=next(v for v in field.groups() if v is not None).strip()
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
         key=norm(label)
-        if key in {'cnpj','cpf'}:identifiers.append((label.upper(),content))
+        if re.fullmatch(identifier_labels,label,re.I):identifiers.append((label.split()[0].upper(),content))
+        elif re.match(r'^(?:cnpj|cpf)\b',key):continue
         elif re.match(r'^(?:enderecos?|telefones?|e-?mails?|contatos?|ceps?)\b',key):continue
         elif field_key=='counterparty':
             if re.fullmatch(name_labels,label,re.I):
