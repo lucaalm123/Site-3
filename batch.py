@@ -143,7 +143,7 @@ def substantive_text(value):
     return value
 
 
-def text_field_value(text,field_key):
+def text_field_value(text,field_key,document_version=None):
     if field_key not in {'counterparty','approval'}:return substantive_text(text)
     # Parse subfields before interpreting their role; do not discard an unknown
     # requirement just because a recognized approver also appears in the clause.
@@ -168,6 +168,7 @@ def text_field_value(text,field_key):
     fields=list(re.finditer(pattern,text,re.I))
     if not fields:return substantive_text(text)
     prefix=text[:fields[0].start()]
+    current_version=norm(str(document_version)).removeprefix('v') if document_version is not None else None
     names=[];identifiers=[];approvals=[];named_party=False;unstructured_party=None
     if substantive_text(prefix) is not None:approvals.append((0,prefix))
     for i,field in enumerate(fields):
@@ -175,7 +176,9 @@ def text_field_value(text,field_key):
         content=text[field.end():fields[i+1].start() if i+1<len(fields) else len(text)]
         key=norm(label)
         key_words=re.sub(r'[^\w\s]',' ',key)
-        prior_role_version=re.search(r'\b(?:aprovador(?:a|es|as)?|responsave(?:l|is)|autoridades?)\s+anterior(?:es|mente)?\b',key_words) and re.search(r'\b(?:versao|v\s*\d+)\b',key_words)
+        tagged_versions=re.findall(r'\b(?:versao\s+v?\s*|v)(\d+(?:\.\d+)*)\b',key)
+        version_outside=bool(current_version and tagged_versions and current_version not in tagged_versions)
+        prior_role_version=re.search(r'\b(?:aprovador(?:a|es|as)?|responsave(?:l|is)|autoridades?)\s+anterior(?:es|mente)?\b',key_words) and tagged_versions and not(current_version and current_version in tagged_versions)
         identifier_label=re.sub(r'\(\s*(?:matriz|filial)\s*\)|\[\s*(?:matriz|filial)\s*\]','',label,flags=re.I).strip()
         if re.fullmatch(identifier_labels,identifier_label,re.I):identifiers.append((identifier_label.split()[0].upper(),content))
         elif re.match(r'^(?:cnpj|cpf)\b',key):continue
@@ -185,6 +188,7 @@ def text_field_value(text,field_key):
                 named_party=True;names.append(content)
             elif i==0 and not re.search(r'\b(?:representantes?|signatarios?|testemunhas?|responsave(?:l|is)|cargos?)\b',key):
                 unstructured_party=label+': '+content.strip()
+        elif version_outside:continue
         elif re.match(r'^(?:prazo|observacao|nota|data|vigencia|referencia|codigo)\b',key):continue
         elif re.search(r'\b(?:historic[oa]s?|antig[oa]s?|revogad[oa]s?|substituid[oa]s?)\b',key):continue
         elif re.search(r'\banterior(?:es|mente)?\b(?!\s+a(?:o|s|os)?\b)',key_words) and (prior_role_version or not re.search(r'\bpre\s*(?:assinatura|celebracao|formalizacao)\b',key_words)):continue
@@ -220,7 +224,7 @@ def text_field_value(text,field_key):
     return None
 
 
-def parse_value(text, kind, field_key=None):
+def parse_value(text, kind, field_key=None, document_version=None):
     if kind=='valor monetário':
         found = re.search(r'R\$\s*([\d.]+(?:,\d{2})?)',text,re.I)
         return float(found.group(1).replace('.','').replace(',','.')) if found else None
@@ -236,7 +240,7 @@ def parse_value(text, kind, field_key=None):
     if kind=='sim/não':
         found = re.search(r'\b(sim|nao)\b',norm(text))
         return found.group(1)=='sim' if found else None
-    return text_field_value(text,field_key)
+    return text_field_value(text,field_key,document_version)
 
 
 def atoms(state):
@@ -295,7 +299,7 @@ def analyse_cell(state,document,question):
     if not matches:
         return analysis
     segment,field_value=matches[0]
-    value=parse_value(field_value,question['type'],key)
+    value=parse_value(field_value,question['type'],key,document['version'])
     if value is None:
         return analysis
     analysis['minuta']={**segment,'value':value,'normalized':display(value,question['type']),'source_id':document['id'],'version':document['version'],'sha256':document['sha256']}
