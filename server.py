@@ -58,14 +58,15 @@ def execute(session_id, scenario='A', replay=False):
         if replay:
             if not prior['runs']:
                 raise ValueError('Execute uma rodada antes de reenviar o evento')
-            scenario = prior['runs'][-1]['scenario']
+            last_event = next((event for event in reversed(prior['events']) if event.get('scenario')), None)
+            scenario = last_event['scenario'] if last_event else prior['runs'][-1]['scenario']
         # Stable event identity; same normalized revision cannot produce another run.
         event_key = hashlib.sha256(json.dumps({'contract_id':'NIM-047','scenario':scenario,'source_revision':'2' if scenario == 'B' else '1'},sort_keys=True).encode()).hexdigest()
         now = datetime.now(timezone.utc).isoformat()
         with connection() as db:
             existing = db.execute('SELECT payload FROM runs WHERE session_id=? AND event_key=?', (session_id,event_key)).fetchone()
             if existing:
-                db.execute('INSERT INTO events(session_id,payload) VALUES (?,?)', (session_id,json.dumps({'at':now,'type':'duplicate_ignored','label':'Reentrega idêntica ignorada · nenhuma rodada duplicada','event_id':event_key[:12]})))
+                db.execute('INSERT INTO events(session_id,payload) VALUES (?,?)', (session_id,json.dumps({'at':now,'type':'duplicate_ignored','label':'Reentrega idêntica ignorada · nenhuma rodada duplicada','event_id':event_key[:12],'scenario':scenario})))
                 db.commit()
                 return {**history(session_id), 'duplicate':True, 'run':json.loads(existing['payload'])}
         run_id = 'RUN-' + uuid.uuid4().hex[:10].upper()
@@ -76,7 +77,7 @@ def execute(session_id, scenario='A', replay=False):
                'context':context, 'excluded_evidence':context['excluded_evidence'], 'gaps_or_conflicts':context['gaps_or_conflicts'], 'next_action':context['next_action'], **result}
         event_type = 'source_updated' if scenario == 'B' else 'scenario_executed'
         events = [
-            {'at':now,'type':event_type,'label':'EML-071 revisado: v3 → v2. Contrato afetado NIM-047 reaberto.' if scenario == 'B' else 'Fontes sintéticas capturadas · identidade e origem preservadas','event_id':event_key[:12]},
+            {'at':now,'type':event_type,'label':'EML-071 revisado: v3 → v2. Contrato afetado NIM-047 reaberto.' if scenario == 'B' else 'Fontes sintéticas capturadas · identidade e origem preservadas','event_id':event_key[:12],'scenario':scenario},
             {'at':now,'type':'context_retrieved','label':'Contexto selecionado → POL-ASS-01 v1 → verificação por ID, versão e autoridade','run_id':run_id},
             {'at':now,'type':'recommendation','label':result['recommendation'] + (' · IA local validada' if result['execution_mode']=='real_model' else ' · fallback determinístico'), 'run_id':run_id}
         ]
