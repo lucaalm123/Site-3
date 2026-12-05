@@ -16,7 +16,7 @@ duplicate = execute(sid,'B')
 assert duplicate['duplicate'] and len(duplicate['runs']) == 6
 assert [r['state'] for r in results[:5]] == ['aplicável','divergente','evidência insuficiente','evidência insuficiente','conflito']
 assert all(r['observed'] == r['expected'] for r in results)
-proof = {'synthetic':True,'session_id':sid,'runs':results,'duplicate_ignored':True,'model_requirement_met':all(r['execution_mode']=='real_model' and r['model_audit']['context_consumed'] for r in results[:2])}
+proof = {'synthetic':True,'runs':results,'duplicate_ignored':True,'model_requirement_met':all(r['execution_mode']=='real_model' and r['model_audit']['context_consumed'] for r in results[:2])}
 root = Path(__file__).resolve().parents[1]
 (root/'evidence/observed.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2))
 (root/'public/proof.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2))
