@@ -211,6 +211,18 @@ class BatchTests(unittest.TestCase):
         segment['text']='Cláusula 1 - Contraparte: CNPJ: ____ Razão social: Nimbo Serviços'
         a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Nimbo Serviços')
 
+    def test_approval_history_does_not_replace_current_requirement(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        segment['text']='Cláusula 7 - Aprovação exigida: Responsável: Conselho de administração; Histórico de aprovação: Diretoria jurídica'
+        a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Divergência');self.assertEqual(a['value'],'Conselho de administração')
+
+    def test_approval_metadata_is_not_an_additional_approver(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])
+        segment['text']='Cláusula 7 - Aprovação exigida: Aprovador: Diretoria jurídica; Prazo: 10 dias; Observação: ____'
+        a=batch.analyse_cell(s,d,batch.QUESTIONS[-1]);self.assertEqual(a['status'],'Conforme');self.assertEqual(a['value'],'Diretoria jurídica')
+
     def test_cannot_accept_candidate_after_its_source_is_revoked(self):
         d=self.nimbo();self.review(d)
         batch.mutate(self.sid,'source',{'action':'update'});batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})
