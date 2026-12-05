@@ -229,6 +229,12 @@ class BatchTests(unittest.TestCase):
                     segment['text']='Cláusula 1 - Contraparte: '+prefix+'Representante legal'+separator+'Nome: Ana Silva'
                     a=batch.analyse_cell(s,d,batch.QUESTIONS[0]);self.assertEqual(a['status'],'Não localizado na minuta');self.assertEqual(a['answer'],'')
 
+    def test_explicit_party_owner_resets_personal_caption_scope(self):
+        for owner in ['Nome da contraparte','Nome da empresa','Nome da parte','Contratada','Contratante','Contraparte']:
+            for separator in [': ',' - ','; ']:
+                with self.subTest(owner=owner,separator=separator):
+                    self.assertEqual(batch.text_field_value('Representante legal'+separator+owner+': Nimbo Serviços','counterparty'),'Nimbo Serviços')
+
     def test_qualified_identifier_is_not_a_party_name(self):
         for value in ['CNPJ: ____ CNPJ da Contratada: 123','CNPJ da Contratada: A definir','CNPJ da primeira Contratada: 123','CNPJ do representante da Contratada: 12.345.678/0001-90']:
             with self.subTest(value=value):self.assertIsNone(batch.text_field_value(value,'counterparty'))

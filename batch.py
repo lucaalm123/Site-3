@@ -151,21 +151,24 @@ def text_field_value(text,field_key):
     metadata_labels=r'representantes?|signat[aá]rios?|testemunhas?|respons[aá]ve(?:l|is)|cargos?|endere[cç]os?|telefones?|e-?mails?|contatos?|ceps?'
     # Match a qualified metadata caption before any name alias inside it.
     # Do not consume a following CNPJ/CPF caption as part of a company name.
-    metadata_owner=rf'\s+(?:[^:;]{{1,60}}\s+)?(?:d[ao]s?|pel[ao]s?)\s+(?:{name_labels})'
+    metadata_owner=rf'\s+(?:(?:(?!\b(?:nome|raz[aã]o|denomina[cç][aã]o)\b)[^:;]){{1,60}}\s+)?(?:d[ao]s?|pel[ao]s?)\s+(?:{name_labels})'
     metadata_tail=rf'(?:(?!\b(?:{name_labels}|CNPJ|CPF)\s*:)[^:;]){{0,80}}'
     personal_labels=r'representantes?|signat[aá]rios?|testemunhas?|respons[aá]ve(?:l|is)'
-    metadata_child=rf'(?:{personal_labels})(?:\s+legal)?\s*[-–—:/]\s*(?:{name_labels}|CNPJ|CPF)'
+    # An explicit party owner resets scope; generic personal attributes do not.
+    owned_name_labels=r'raz[aã]o\s+social|denomina[cç][aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia))?'
+    metadata_child=rf'(?:{personal_labels})(?:\s+legal)?\s*[-–—:/]\s*(?:{owned_name_labels}|CNPJ|CPF)'
     metadata_inline=rf'(?:(?:nome|CNPJ|CPF)\s+(?:\w+\s+){{1,4}})?(?:{metadata_child}|(?:{metadata_labels})\b(?:{metadata_owner}|{metadata_tail}))'
     identifier_labels=r'(?:CNPJ|CPF)(?:\s+d[ao]s?\s+(?:contratada|contratante|contraparte|empresa|parte))?'
     identifier_inline=r'(?:CNPJ|CPF)\b(?:(?!\b(?:CNPJ|CPF)\b)[^:;]){0,80}'
     inline=metadata_inline+'|'+identifier_inline+'|'+name_labels if field_key=='counterparty' else 'CNPJ|CPF'
     # Prefer a complete known caption, including owned child fields, before
     # falling back to a generic caption at the start or after a semicolon.
-    pattern=rf'(?:^|;)\s*(?P<explicit>{inline}|[^:;]{{1,80}})\s*:|(?<!\w)(?P<inline>{inline})\s*:'
+    generic_caption=rf'(?:(?!\b(?:{name_labels}|CNPJ|CPF)\s*:)[^:;]){{1,80}}' if field_key=='counterparty' else r'[^:;]{1,80}'
+    pattern=rf'(?:^|;)\s*(?P<explicit>{inline}|{generic_caption})\s*:|(?<!\w)(?P<inline>{inline})\s*:'
     fields=list(re.finditer(pattern,text,re.I))
     if not fields:return substantive_text(text)
     prefix=text[:fields[0].start()]
-    names=[prefix];identifiers=[];approvals=[];named_party=False;unstructured_party=None
+    names=[];identifiers=[];approvals=[];named_party=False;unstructured_party=None
     if substantive_text(prefix) is not None:approvals.append((0,prefix))
     for i,field in enumerate(fields):
         label=next(v for v in field.groups() if v is not None).strip()
@@ -202,6 +205,7 @@ def text_field_value(text,field_key):
             if value is None:return None
             values.setdefault(norm(value),value)
         return '; '.join(values.values())
+    if not re.search(rf'\b(?:{metadata_labels})\b',prefix,re.I):names.append(prefix)
     if not named_party and unstructured_party is not None:names.append(unstructured_party)
     for name in names:
         value=substantive_text(name)
