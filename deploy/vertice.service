@@ -1,0 +1,26 @@
+[Unit]
+Description=Vertice private workspace, STJ monitor and synthetic BLIS II demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/vertice
+Environment=HOME=/home/ubuntu
+Environment=VERTICE_STATE_DIR=/var/lib/vertice
+StateDirectory=vertice
+StateDirectoryMode=0700
+UMask=0077
+Environment=PYTHONUNBUFFERED=1
+Environment=VERTICE_PRELOAD_MODEL=1
+ExecStart=/usr/bin/python3 /opt/vertice/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

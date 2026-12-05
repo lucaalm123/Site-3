@@ -1,0 +1,14 @@
+:root {
+  --vertice-cream: #f3f3e9;
+  --vertice-paper: #fcfcf7;
+  --vertice-pink: #ede2e2;
+  --vertice-rose: #edbdd1;
+  --vertice-red: #e33529;
+  --vertice-dark-red: #80251e;
+  --vertice-blue: #2b6786;
+  --vertice-ink: #34241e;
+  --vertice-font: Arial, Helvetica, sans-serif;
+  --vertice-motion-fast: 240ms;
+  --vertice-motion-page: 480ms;
+  --vertice-ease: cubic-bezier(.18,.76,.24,1);
+}

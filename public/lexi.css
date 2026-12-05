@@ -1,0 +1,1 @@
+body .lexi-guide img,body .scene-lexi{object-fit:contain;border-radius:0;filter:drop-shadow(0 3px 2px #3a292725);animation:lexi-step 650ms ease-out both}@keyframes lexi-step{from{transform:translateX(-18px);opacity:.2}to{transform:translateX(0);opacity:1}}@media(prefers-reduced-motion:reduce){body .lexi-guide img,body .scene-lexi{animation:none!important}}
