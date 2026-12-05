@@ -217,6 +217,17 @@ class CourtEvidenceTests(unittest.TestCase):
         self.assertEqual(result['execution_mode'],'real_model')
         self.assertTrue(result['audit']['validated'])
 
+    def test_fallback_distinguishes_missing_model_from_nonliteral_quotes(self):
+        document='Multa por atraso de pagamento: 2%.';decision='Multa compensatória por inadimplemento total.'
+        with patch.object(model,'MODEL_PATH',SimpleNamespace(name='ausente.gguf',is_file=lambda:False)):
+            result=model.select_legal_quotes(document,decision)
+        self.assertEqual(result['fallback_reason'],'model_missing')
+        self.assertIn('não está disponível',result['notice'])
+        with self.fake_model({'document_quote':'Citação inventada sem fonte.','decision_quote':decision}):
+            result=model.select_legal_quotes(document,decision)
+        self.assertEqual(result['fallback_reason'],'nonliteral_quotes')
+        self.assertIn('não foram confirmadas literalmente',result['notice'])
+
 
 class CompleteDocumentTests(unittest.TestCase):
     def test_txt_never_silently_loses_trailing_lines(self):
