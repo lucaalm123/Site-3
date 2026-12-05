@@ -5,6 +5,7 @@ import mimetypes
 import os
 import sqlite3
 import threading
+import socket
 import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -70,6 +71,10 @@ def execute(session_id, scenario='A', replay=False):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(15)
+
     def send(self, status, body, kind='application/json; charset=utf-8'):
         content = json.dumps(body,ensure_ascii=False).encode() if isinstance(body,(dict,list)) else body
         self.send_response(status)
@@ -112,7 +117,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            length = int(self.headers.get('Content-Length','0'))
+            raw_length = self.headers.get('Content-Length','0')
+            if not raw_length.isdecimal() or self.headers.get('Transfer-Encoding'):
+                return self.send(400,{'error':'Comprimento de corpo inválido'})
+            length = int(raw_length)
             if length > 4096:
                 return self.send(413,{'error':'Pedido muito grande'})
             data = json.loads(self.rfile.read(length) or '{}')
@@ -127,6 +135,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404,{'error':'Rota não encontrada'})
         except (ValueError,KeyError,TypeError) as exc:
             self.send(400,{'error':str(exc)})
+        except (socket.timeout, TimeoutError):
+            self.send(408,{'error':'Tempo de leitura esgotado'})
 
 
 def re_session(value):
