@@ -124,6 +124,15 @@ class BatchTests(unittest.TestCase):
                 a=batch.analyse_cell(s,d,batch.QUESTIONS[0])
                 self.assertEqual(a['status'],'Não localizado na minuta');self.assertIsNone(a['value']);self.assertEqual(a['answer'],'')
 
+    def test_blank_party_identifier_does_not_erase_name(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        segment=next(x for x in d['segments'] if 'Contraparte:' in x['text'])
+        for suffix in ['; CNPJ:','; CNPJ: ______',' CNPJ:']:
+            with self.subTest(suffix=suffix):
+                segment['text']='Cláusula 1 - Contraparte: Razão social: Nimbo Serviços'+suffix
+                a=batch.analyse_cell(s,d,batch.QUESTIONS[0])
+                self.assertEqual(a['value'],'Nimbo Serviços');self.assertEqual(a['status'],'Conforme');self.assertEqual(a['minuta']['text'],segment['text'])
+
     def test_cannot_accept_candidate_after_its_source_is_revoked(self):
         d=self.nimbo();self.review(d)
         batch.mutate(self.sid,'source',{'action':'update'});batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})

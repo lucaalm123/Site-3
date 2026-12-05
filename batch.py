@@ -132,7 +132,7 @@ def display(value, kind):
     return str(value)
 
 
-def parse_value(text, kind):
+def parse_value(text, kind, field_key=None):
     if kind=='valor monetário':
         found = re.search(r'R\$\s*([\d.]+(?:,\d{2})?)',text,re.I)
         return float(found.group(1).replace('.','').replace(',','.')) if found else None
@@ -149,10 +149,15 @@ def parse_value(text, kind):
         found = re.search(r'\b(sim|nao)\b',norm(text))
         return found.group(1)=='sim' if found else None
     value = text.strip().rstrip('.')
-    # A nested label or blank placeholder is not an identified party/answer.
-    # Inspect the tail without discarding meaningful prefixes in the value.
-    tail=value.rsplit(':',1)[-1].strip()
-    if not re.search(r'[^\W_]',tail) or norm(tail) in {'n/a','a preencher','nao informado','nao preenchido'}:
+    if field_key=='counterparty':
+        # Optional sublabels are not the party; an empty ID does not erase a name.
+        value=re.sub(r'^(?:raz[aã]o\s+social|nome(?:\s+(?:empresarial|comercial|fantasia|da\s+contraparte))?)\s*:\s*','',value,flags=re.I).strip()
+        parts=re.split(r'(?<!\w)(?:CNPJ|CPF)\s*:',value,maxsplit=1,flags=re.I)
+        if len(parts)>1:
+            name=parts[0].strip(' ;,-')
+            if name:value=name
+            elif not re.search(r'\d',parts[1]):value=''
+    if not re.search(r'[^\W_]',value) or norm(value) in {'n/a','a preencher','nao informado','nao preenchido'}:
         return None
     return value
 
@@ -213,7 +218,7 @@ def analyse_cell(state,document,question):
     if not matches:
         return analysis
     segment,field_value=matches[0]
-    value=parse_value(field_value,question['type'])
+    value=parse_value(field_value,question['type'],key)
     if value is None:
         return analysis
     analysis['minuta']={**segment,'value':value,'normalized':display(value,question['type']),'source_id':document['id'],'version':document['version'],'sha256':document['sha256']}
