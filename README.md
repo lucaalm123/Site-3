@@ -4,7 +4,7 @@ Demo jurídica sintética: reavalia o NIM-047 quando a aprovação formal muda d
 
 ## Rodar
 
-Requisitos: Linux x86_64, Python 3.10+, curl e 1 GB livre. Sem chave ou serviço pago. Servidor/testes determinísticos usam biblioteca padrão do Python; a explicação real roda localmente em CPU com **Qwen2.5-0.5B-Instruct Q5_K_M**, via llama.cpp. Instalação do modelo (~498 MiB):
+Requisitos: Linux x86_64, Python 3.10+, curl, compilador C/C++, 4 GB de RAM e 3 GB livres. Sem chave ou serviço pago. Servidor/testes determinísticos usam biblioteca padrão do Python; a explicação real roda localmente em CPU com **Qwen2.5-1.5B-Instruct Q5_K_M**, via llama.cpp. O setup compila o pacote nativo e verifica SHA-256 do modelo (~1,2 GiB):
 
 ```sh
 bash scripts/setup.sh

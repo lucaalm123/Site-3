@@ -73,8 +73,6 @@ def get_context(contract_id='NIM-047', as_of=None, snapshot_id=None, scenario='A
     else:
         state = 'evidência insuficiente'
         gaps.append('Falta aprovação formal autorizada da versão vigente.')
-    if current and selected and selected[0]['evidence_id'] == 'SYS-047':
-        selected[0]['text'] = f'NIM-047 · Nimbo Serviços. Versão vigente em {as_of}: {current}. ' + selected[0]['text']
     return {'contract_id': contract_id, 'version': current, 'as_of': as_of, 'timezone': data['timezone'], 'snapshot_id': snapshot_id,
             'rule': data['rule'], 'sources': selected, 'excluded_evidence': excluded, 'gaps_or_conflicts': gaps,
             'verification': {'state': state, 'recommendation': RECOMMENDATIONS[state], 'identity': bool(formal), 'version_match': bool(applicable), 'authority': bool(formal), 'rule_active': rule_active},

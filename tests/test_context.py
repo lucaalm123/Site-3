@@ -1,10 +1,13 @@
 import copy
 import tempfile
 import unittest
+import io
+import threading
 from pathlib import Path
 from unittest.mock import patch
 import context
 import server
+from model import prepare_model_context
 
 
 class ContextTests(unittest.TestCase):
@@ -59,6 +62,14 @@ class ContextTests(unittest.TestCase):
             for key in ('evidence_id','source_id','source_at','captured_at','revision','origin','locator'):
                 self.assertTrue(source[key])
 
+    def test_excluded_source_text_never_enters_model_input(self):
+        snapshot = context.get_context()
+        request = prepare_model_context(snapshot)
+        self.assertEqual(request['sources'], snapshot['sources'])
+        self.assertTrue(snapshot['excluded_evidence'][0]['text'])
+        for source in request['excluded_evidence']:
+            self.assertEqual(set(source), {'evidence_id','locator','reason'})
+
 
 class EventTests(unittest.TestCase):
     def setUp(self):
@@ -78,6 +89,8 @@ class EventTests(unittest.TestCase):
             a = server.execute(self.sid,'A')
             b = server.execute(self.sid,'B')
             duplicate = server.execute(self.sid,'B',replay=True)
+            repeated_a = server.execute(self.sid,'A')
+            replay_a = server.execute(self.sid,'B',replay=True)
         self.assertEqual(model.call_count, 2)
         self.assertEqual(len(duplicate['runs']), 2)
         self.assertTrue(duplicate['duplicate'])
@@ -85,6 +98,8 @@ class EventTests(unittest.TestCase):
         self.assertEqual(a['run']['context']['sources'][1]['version'], 'v3')
         self.assertEqual(b['run']['context']['sources'][1]['version'], 'v2')
         self.assertNotEqual(a['run']['run_id'], b['run']['run_id'])
+        self.assertEqual(repeated_a['run']['run_id'], replay_a['run']['run_id'])
+        self.assertEqual(replay_a['run']['scenario'], 'A')
         self.assertFalse(server.history('b'*32)['runs'])
 
     def test_ai_failure_labelled_fallback(self):
@@ -93,6 +108,35 @@ class EventTests(unittest.TestCase):
         self.assertEqual(result['ai_state'],'IA indisponível')
         self.assertFalse(result['model_audit']['context_consumed'])
         self.assertEqual(result['recommendation'],'Pode seguir para conferência final')
+
+
+class AdmissionTests(unittest.TestCase):
+    def handler(self, length):
+        handler = object.__new__(server.Handler)
+        handler.headers = {'Content-Length':length}
+        handler.path = '/api/run'
+        handler.rfile = io.BytesIO(b'{}')
+        handler.send = unittest.mock.Mock()
+        return handler
+
+    def test_invalid_or_oversized_length_rejected_before_body_read(self):
+        for length, status in [('-1',400),('abc',400),('4097',413)]:
+            handler = self.handler(length)
+            with patch.object(server,'admit_action',return_value=True):
+                handler.do_POST()
+            self.assertEqual(handler.send.call_args.args[0], status)
+            self.assertEqual(handler.rfile.tell(), 0)
+
+    def test_busy_model_does_not_queue_another_execution(self):
+        import json
+        handler = self.handler('0')
+        body = json.dumps({'session_id':'a'*32}).encode()
+        handler.headers['Content-Length'] = str(len(body))
+        handler.rfile = io.BytesIO(body)
+        with patch.object(server,'admit_action',return_value=True), patch.object(server,'EXECUTION_SLOTS',threading.BoundedSemaphore(0)), patch.object(server,'execute') as execute:
+            handler.do_POST()
+        self.assertEqual(handler.send.call_args.args[0],429)
+        execute.assert_not_called()
 
 
 if __name__ == '__main__':
