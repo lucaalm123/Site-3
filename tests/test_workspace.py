@@ -2,10 +2,12 @@ import base64
 import copy
 import hashlib
 import http.client
+import io
 import json
 import tempfile
 import threading
 import unittest
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -162,6 +164,20 @@ class CourtEvidenceTests(unittest.TestCase):
             result=model.select_legal_quotes(original,original)
         self.assertEqual(result['execution_mode'],'real_model')
         self.assertTrue(result['audit']['validated'])
+
+
+class CompleteDocumentTests(unittest.TestCase):
+    def test_txt_never_silently_loses_trailing_lines(self):
+        with self.assertRaisesRegex(ValueError,'1000'):
+            workspace.extract('extenso.txt',('\n'.join(['Linha']*1001)).encode())
+        segments=workspace.extract('completo.txt',('\n'.join(['Linha']*999+['TERMO FINAL'])).encode())
+        self.assertEqual(segments[-1]['text'],'TERMO FINAL')
+
+    def test_docx_with_excess_paragraphs_is_rejected_not_truncated(self):
+        buffer=io.BytesIO()
+        xml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+('<w:p><w:r><w:t>Linha</w:t></w:r></w:p>'*1001)+'</w:body></w:document>'
+        with zipfile.ZipFile(buffer,'w') as archive:archive.writestr('word/document.xml',xml)
+        with self.assertRaisesRegex(ValueError,'1000'):workspace.extract('extenso.docx',buffer.getvalue())
 
 
 if __name__=='__main__':unittest.main()

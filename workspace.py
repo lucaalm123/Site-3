@@ -58,7 +58,9 @@ def extract(name,raw):
     if Path(name).suffix.lower()=='.txt':
         text=raw.decode('utf-8-sig')
         if '\x00' in text or len(text)>100000:raise ValueError('Envie texto UTF-8 com até 100 mil caracteres.')
-        return [{'text':line.strip(),'locator':f'Linha {i+1}'} for i,line in enumerate(text.splitlines()) if line.strip()][:1000]
+        segments=[{'text':line.strip(),'locator':f'Linha {i+1}'} for i,line in enumerate(text.splitlines()) if line.strip()]
+        if len(segments)>1000:raise ValueError('TXT excede 1000 linhas com texto; divida o arquivo antes do envio.')
+        return segments
     return extract_document(name,raw)
 
 def add_document(state,name,kind,raw,example=False):
@@ -67,6 +69,7 @@ def add_document(state,name,kind,raw,example=False):
     digest=hashlib.sha256(raw).hexdigest()
     if any(d['sha256']==digest and d['kind']==kind for d in state['documents']):raise ValueError('Este arquivo já está neste workspace.')
     try:segments=extract(name,raw)
+    except ValueError:raise
     except Exception as exc:raise ValueError('Não foi possível extrair este arquivo. Use PDF, DOCX ou TXT válidos, com texto selecionável e até 5 MB.') from exc
     if not segments:raise ValueError('Nenhum texto encontrado. PDFs digitalizados precisam de OCR antes do upload.')
     state['documents'].append({'id':uuid.uuid4().hex,'name':name,'kind':kind,'uploaded_at':now(),'size':len(raw),'sha256':digest,'example':example,'segments':segments,'content_b64':base64.b64encode(raw).decode()})

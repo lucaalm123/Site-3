@@ -26,7 +26,9 @@ def extract_document(name, content):
         lines = [''.join(t.text or '' for t in p.findall('.//w:t',ns)).strip() for p in root.findall('.//w:p',ns)]
         if sum(map(len,lines))>100000:
             raise ValueError('Texto excede o limite de demonstração')
-        return [{'text':line,'locator':f'Parágrafo {i+1}','paragraph':i+1,'page':None} for i,line in enumerate(lines) if line][:1000]
+        if sum(bool(line) for line in lines)>1000:
+            raise ValueError('DOCX excede 1000 parágrafos com texto; divida o arquivo antes do envio.')
+        return [{'text':line,'locator':f'Parágrafo {i+1}','paragraph':i+1,'page':None} for i,line in enumerate(lines) if line]
     if suffix != '.pdf' or not content.startswith(b'%PDF-'):
         raise ValueError('Envie um PDF ou DOCX válido')
     # PDF decompression/parser work is isolated with memory, CPU and wall-clock limits.
