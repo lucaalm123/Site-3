@@ -7,7 +7,8 @@ const BatchSpaces=(()=>{
  const validSpace=s=>s&&valid(s.id)&&valid(s.alias)&&typeof s.label==='string';
  const read=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
  const put=s=>{if(validSpace(s)&&!validSpace(read(prefix+s.alias)))localStorage.setItem(prefix+s.alias,JSON.stringify(s));};
- const old=read(legacy);if(Array.isArray(old)){old.forEach(put);localStorage.removeItem(legacy);}
+ // Keep the legacy key: an already-open old tab may still append to it.
+ const old=read(legacy);if(Array.isArray(old))old.forEach(put);
  const records=()=>{const spaces=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(prefix)){const s=read(key);if(validSpace(s))spaces.push(s);}}return spaces;};
  const all=()=>[...new Map(records().map(s=>[s.id,s])).values()];
  let active=localStorage.getItem('vertice-batch-session');if(!valid(active))active=random();
