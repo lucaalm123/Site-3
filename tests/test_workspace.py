@@ -127,6 +127,13 @@ class WorkspaceHTTPTests(unittest.TestCase):
         with workspace.connect() as db:workspace.prune_empty(db)
         self.assertEqual(self.request('state',cookie=cookie)[0],200)
 
+    def test_storage_budget_also_covers_signups_but_never_blocks_cleanup(self):
+        _,cookie=self.create('Orçamento')
+        _,state,_=self.request('upload',self.document(),cookie)
+        with patch.object(workspace,'MAX_STATE_BYTES',1):
+            self.assertEqual(self.request('create',{'company':'Sem espaço'})[0],507)
+            self.assertEqual(self.request('delete',{'id':state['documents'][0]['id']},cookie)[0],200)
+
 
 class CourtEvidenceTests(unittest.TestCase):
     def source(self):return {'key':'test','title':'Terceira Turma','resource_url':'https://dadosabertos.web.stj.jus.br/example.json','url':'https://dadosabertos.web.stj.jus.br/group/jurisprudencia','available_at':'2026-11-13','license':'Fixture de teste'}

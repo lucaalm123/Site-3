@@ -18,6 +18,7 @@ import jurisprudence
 STATE_DIR=Path(os.environ.get('VERTICE_STATE_DIR',str(Path.home()/'.local/state/vertice')))
 DB=STATE_DIR/'workspaces.sqlite3'
 LOCK=threading.RLock()
+MAX_STATE_BYTES=200*1024*1024
 
 def now():return datetime.now(timezone.utc).isoformat()
 
@@ -63,6 +64,13 @@ def prune_empty(db):
 
 def activate(state):
     if state['documents'] and not state.get('activated_at'):state['activated_at']=now()
+
+def within_budget(db,payload,previous=None):
+    size=len(payload.encode())
+    old_size=len(previous.encode()) if previous else 0
+    if previous is not None and size<=old_size:return True
+    used=db.execute('SELECT COALESCE(SUM(LENGTH(CAST(payload AS BLOB))),0) FROM workspaces').fetchone()[0]
+    return used+size-old_size<=MAX_STATE_BYTES
 
 def extract(name,raw):
     if not 0<len(raw)<=MAX_FILE:raise ValueError('Arquivo vazio ou maior que 5 MB.')
@@ -112,8 +120,10 @@ def post(handler,path,data):
             db.execute('DELETE FROM registrations WHERE created<?',(timestamp-3600,))
             if db.execute('SELECT COUNT(*) FROM registrations WHERE source=?',(source,)).fetchone()[0]>=6:return handler.send(429,{'error':'Limite de seis criações por hora nesta origem. Aguarde antes de criar outro workspace.'})
             prune_empty(db)
+            payload=json.dumps(state,ensure_ascii=False)
+            if not within_budget(db,payload):return handler.send(507,{'error':'Armazenamento desta versão atingido. Tente novamente após a liberação de espaço.'})
             db.execute('INSERT INTO registrations VALUES (?,?)',(source,timestamp))
-            db.execute('INSERT INTO workspaces VALUES (?,?,?)',(uuid.uuid4().hex,hashlib.sha256(token.encode()).hexdigest(),json.dumps(state,ensure_ascii=False)))
+            db.execute('INSERT INTO workspaces VALUES (?,?,?)',(uuid.uuid4().hex,hashlib.sha256(token.encode()).hexdigest(),payload))
         return handler.send(201,{'company':state['company'],'access_key':token},headers=cookie(handler,token))
     if path=='/api/workspace/login':
         token=data.get('access_key','')
@@ -148,7 +158,8 @@ def post(handler,path,data):
         # Also require the capability still to be valid at commit time.
         current_id,_=auth(handler)
         if current_id!=identity:raise PermissionError('Entre novamente.')
-        state=json.loads(db.execute('SELECT payload FROM workspaces WHERE id=?',(identity,)).fetchone()[0])
+        previous=db.execute('SELECT payload FROM workspaces WHERE id=?',(identity,)).fetchone()[0]
+        state=json.loads(previous)
         activate(state)  # Preserve legacy workspaces before their last file is removed.
         if path.endswith('/upload'):
             if len(state['documents'])>=20:raise ValueError('Limite de 20 arquivos por workspace.')
@@ -177,7 +188,6 @@ def post(handler,path,data):
                 ('minuta-ficticia-nimbo.txt','minuta','MINUTA FICTÍCIA — NIMBO / v3\nContrato de prestação de serviços entre a empresa fictícia Nimbo e sua contraparte fictícia.\nCláusula 8: multa por atraso no pagamento de 2%.\nCláusula 9: rescisão por inadimplemento total com multa compensatória de 10%.\nCláusula 10: responsabilidade contratual limitada ao valor do contrato.\nEste material é exclusivamente demonstrativo.')]:add_document(state,name,kind,text.encode(),example=True)
         activate(state)
         payload=json.dumps(state,ensure_ascii=False)
-        total=db.execute('SELECT COALESCE(SUM(LENGTH(payload)),0) FROM workspaces WHERE id!=?',(identity,)).fetchone()[0]
-        if total+len(payload.encode())>200*1024*1024:raise ValueError('Armazenamento desta versão temporariamente cheio. Remova arquivos antes de enviar outros.')
+        if not within_budget(db,payload,previous):return handler.send(507,{'error':'Armazenamento desta versão atingido. Exclua arquivos antes de adicionar novos dados.'})
         db.execute('UPDATE workspaces SET payload=? WHERE id=?',(payload,identity))
     return handler.send(200,state_response(state))
