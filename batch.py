@@ -148,7 +148,7 @@ def parse_value(text, kind):
     if kind=='sim/não':
         found = re.search(r'\b(sim|nao)\b',norm(text))
         return found.group(1)=='sim' if found else None
-    value = text.split(':',1)[-1].strip().rstrip('.')
+    value = text.strip().rstrip('.')
     return value if value else None
 
 

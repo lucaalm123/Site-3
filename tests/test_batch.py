@@ -109,6 +109,12 @@ class BatchTests(unittest.TestCase):
         a=batch.analyse_cell(s,d,batch.QUESTIONS[1])
         self.assertEqual(a['value'],200000);self.assertEqual(a['status'],'Divergência')
 
+    def test_text_value_preserves_its_own_colons(self):
+        d=self.nimbo();s=batch.get_state(self.sid)
+        next(x for x in d['segments'] if 'Aprovacao exigida:' in x['text'])['text']='Cláusula 7 - Aprovação exigida: Comitê regional: Diretoria jurídica.'
+        a=batch.analyse_cell(s,d,batch.QUESTIONS[-1])
+        self.assertEqual(a['value'],'Comitê regional: Diretoria jurídica');self.assertEqual(a['status'],'Divergência')
+
     def test_cannot_accept_candidate_after_its_source_is_revoked(self):
         d=self.nimbo();self.review(d)
         batch.mutate(self.sid,'source',{'action':'update'});batch.mutate(self.sid,'process',{'document_id':d['id'],'key':'retention'})
